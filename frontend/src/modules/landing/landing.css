@@ -8,15 +8,20 @@
    The custom properties stay at :root — they are namespaced by name and are read
    by the booking modal, which renders outside the landing subtree. */
 
+@import './brand/brand.css';
+
+/* The variables below predate brand/brand.css. Where a brand token exists they
+   now point at it, so the pages pick up the brand kit before each one is
+   restyled; the rest are retired page by page. */
 :root {
   /* Brand palette, taken from the logo: navy field, yellow stripe, white mark. */
-  --primary-navy: #0A263C;
+  --primary-navy: var(--fg-navy);
   --navy-dark: #071D2F;
   --navy-card: #0C2236;
   /* one step deeper than navy-dark, for the recessed bands */
-  --navy-deep: #051623;
+  --navy-deep: var(--fg-navy-deep);
 
-  --brand-yellow: #FBDE2B;
+  --brand-yellow: var(--fg-yellow);
   --yellow-hover: #F5D000;
   --yellow-light: rgba(251, 222, 43, 0.14);
 
@@ -29,21 +34,21 @@
 
   /* Warm off-white instead of #FFF for large fields — pure white next to a
      saturated yellow glares on an OLED phone. */
-  --bg-light: #F1F3F7;
+  --bg-light: var(--fg-paper);
   --bg-white: #FBFBFC;
   --bg-raised: #FFFFFF;
 
   --text-dark: #0B1220;
   --text-body: #334155;
-  --text-muted: #64748B;
+  --text-muted: var(--fg-ink-muted);
   --text-light: #94A3B8;
   --text-white: #FFFFFF;
 
   --border-light: #E4E8EF;
   --border-dark: #1E293B;
 
-  --font-main: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Sora', 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-main: var(--fg-font-body);
+  --font-display: var(--fg-font-display);
 
   /* Layered shadows with a hairline top highlight, so surfaces read as material
      rather than as a rectangle with a grey outline. */

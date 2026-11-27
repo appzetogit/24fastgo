@@ -2,6 +2,7 @@ import React from 'react';
 import { Phone, Mail, MapPin, ShieldCheck, Clock, MessageCircle } from 'lucide-react';
 import { scrollToTop } from '../hooks/useSmoothScroll';
 import { useLanding } from '../landingContentContext';
+import BrandLogo from '../brand/BrandLogo';
 
 const Footer = ({ setActiveTab }) => {
   const { contact: CONTACT, launchCities: LAUNCH_CITIES, waLink, brand, footer } = useLanding();
@@ -17,14 +18,7 @@ const Footer = ({ setActiveTab }) => {
           {/* Brand Info */}
           <div className="footer-brand">
             <div className="footer-logo">
-              <img src={brand.logo} alt={`${brand.wordmarkPrimary} ${brand.wordmarkSecondary}`} className="footer-logo-img" />
-              <div>
-                <div className="footer-logo-text">
-                  <span className="logo-wm-primary">{brand.wordmarkPrimary}</span>
-                  <span className="logo-wm-secondary">{brand.wordmarkSecondary}</span>
-                </div>
-                <p className="footer-tagline">{brand.tagline}</p>
-              </div>
+              <BrandLogo variant="full" />
             </div>
             <p className="footer-desc">{footer.description}</p>
 
@@ -176,17 +170,7 @@ const Footer = ({ setActiveTab }) => {
             margin-bottom: 14px;
           }
 
-          .footer-logo-img {
-            width: 54px;
-            height: 54px;
-            border-radius: 13px;
-            object-fit: cover;
-          }
 
-          .footer-logo-text {
-            display: flex;
-            align-items: baseline;
-          }
 
           .footer-inline-link:hover {
             color: var(--accent-fg);
@@ -219,25 +203,8 @@ const Footer = ({ setActiveTab }) => {
             border-radius: 20px;
           }
 
-          .footer-logo .logo-wm-primary {
-            font-size: 28px;
-            font-weight: 800;
-            color: #FFFFFF;
-            font-style: italic;
-          }
 
-          .footer-logo .logo-wm-secondary {
-            font-size: 24px;
-            font-weight: 800;
-            color: var(--accent-fg);
-            margin-left: 4px;
-          }
 
-          .footer-tagline {
-            color: var(--accent-fg);
-            font-size: 12.5px;
-            font-weight: 500;
-          }
 
           .footer-desc {
             font-size: 13.5px;
@@ -418,10 +385,7 @@ const Footer = ({ setActiveTab }) => {
               flex-wrap: wrap;
               justify-content: center;
             }
-            .footer-logo-img {
-              width: 46px;
-              height: 46px;
-            }
+
             .contact-item {
               align-items: flex-start;
             }

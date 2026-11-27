@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Menu, X, PhoneCall, Car, ChevronRight } from 'lucide-react';
 import { scrollToTop } from '../hooks/useSmoothScroll';
 import { useLanding } from '../landingContentContext';
+import BrandLogo from '../brand/BrandLogo';
 
 const Navbar = ({ activeTab, setActiveTab, openBookingModal }) => {
   const { brand } = useLanding();
@@ -27,21 +28,19 @@ const Navbar = ({ activeTab, setActiveTab, openBookingModal }) => {
   return (
     <header className="navbar-header">
       <div className="container navbar-container">
-        {/* Brand Logo */}
-        <div 
-          className="brand-logo" 
-          onClick={() => handleNavClick('home')}
-          style={{ cursor: 'pointer' }}
+        {/* A real link, so it is reachable by keyboard and opens in a new tab
+            on middle-click; a plain click stays in the SPA. */}
+        <a
+          href="/"
+          className="brand-logo"
+          aria-label={`${brand.wordmarkPrimary || '24'}${brand.wordmarkSecondary || 'FastGo'} home`}
+          onClick={(e) => {
+            e.preventDefault();
+            handleNavClick('home');
+          }}
         >
-          <img src={brand.logo} alt={`${brand.wordmarkPrimary} ${brand.wordmarkSecondary}`} className="brand-logo-img" />
-          <div className="brand-logo-text">
-            <div className="logo-text-wrapper">
-              <span className="logo-wm-primary">{brand.wordmarkPrimary}</span>
-              <span className="logo-wm-secondary">{brand.wordmarkSecondary}</span>
-            </div>
-            <span className="logo-tagline">{brand.tagline}</span>
-          </div>
-        </div>
+          <BrandLogo variant="compact" />
+        </a>
 
         {/* Desktop Navigation Links */}
         <nav className="desktop-nav">
@@ -126,52 +125,15 @@ const Navbar = ({ activeTab, setActiveTab, openBookingModal }) => {
           }
 
           .brand-logo {
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 10px;
+            min-height: var(--fg-touch);
+            text-decoration: none;
           }
 
-          .brand-logo-img {
-            width: 46px;
-            height: 46px;
-            border-radius: 11px;
-            object-fit: cover;
-            flex-shrink: 0;
-          }
-
-          .brand-logo-text {
-            display: flex;
-            flex-direction: column;
-          }
-
-          .logo-text-wrapper {
-            display: flex;
-            align-items: baseline;
-            line-height: 1;
-          }
-
-          .logo-wm-primary {
-            font-size: 30px;
-            font-weight: 800;
-            color: #FFFFFF;
-            font-style: italic;
-            letter-spacing: -0.5px;
-          }
-
-          .logo-wm-secondary {
-            font-size: 26px;
-            font-weight: 800;
-            color: var(--accent-fg);
-            margin-left: 4px;
-            letter-spacing: 1px;
-          }
-
-          .logo-tagline {
-            font-size: 10.5px;
-            color: rgba(255, 255, 255, 0.7);
-            font-weight: 400;
-            letter-spacing: 0.2px;
-            margin-top: 2px;
+          .brand-logo:focus-visible {
+            outline: 2px solid var(--fg-focus);
+            outline-offset: 4px;
           }
 
           .desktop-nav {

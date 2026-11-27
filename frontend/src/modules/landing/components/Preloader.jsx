@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { markIntroDone, introAlreadyPlayed } from '../hooks/introGate';
 import { useLanding } from '../landingContentContext';
+import BrandMark from '../brand/BrandMark';
 
 /**
  * Full-screen intro curtain: logo, a 0-100 counter, then two panels slide apart
@@ -87,7 +88,7 @@ export default function Preloader() {
 
       <div className="pl-center">
         <div className="pl-brand">
-          <img src={brand.logo} alt="" className="pl-logo" />
+          <BrandMark tile className="pl-logo" />
           <span className="pl-wordmark">
             <span className="pl-wm-primary">{brand.wordmarkPrimary}</span>
             <span className="pl-wm-secondary">{brand.wordmarkSecondary}</span>

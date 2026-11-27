@@ -28,17 +28,22 @@ const BUNDLED_LOGO = '/24fastgo-logo.jpg';
 /// Website Content one - which nobody had filled in - so uploading a logo in
 /// General Settings, the obvious place, never changed the website at all.
 /// Either upload now works; the page-specific one wins when both are set.
-const resolveLogo = (brandLogo, generalLogo) => {
+const websiteLogo = (brandLogo) => {
   const override = String(brandLogo || '').trim();
-  if (override && override !== BUNDLED_LOGO) {
-    return override;
-  }
-  return generalLogo || BUNDLED_LOGO;
+  return override && override !== BUNDLED_LOGO ? override : '';
 };
+
+const resolveLogo = (brandLogo, generalLogo) => websiteLogo(brandLogo) || generalLogo || BUNDLED_LOGO;
 
 const buildValue = (content, generalLogo) => ({
   ...content,
-  brand: { ...(content?.brand || {}), logo: resolveLogo(content?.brand?.logo, generalLogo) },
+  brand: {
+    ...(content?.brand || {}),
+    logo: resolveLogo(content?.brand?.logo, generalLogo),
+    // Only a logo set deliberately in Website Content replaces the drawn SVG
+    // mark (see brand/BrandLogo.jsx); empty means "use the mark".
+    logoOverride: websiteLogo(content?.brand?.logo),
+  },
   // wa.me needs digits only with a country code; the display value is separate.
   waLink: (message = DEFAULT_WA_MESSAGE) =>
     `https://wa.me/${content?.contact?.whatsapp || ''}?text=${encodeURIComponent(message)}`,

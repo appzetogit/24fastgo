@@ -32,6 +32,17 @@ function LandingShellBody() {
 
   useSmoothScroll();
 
+  // index.html disables pinch-zoom (`user-scalable=no`) for the taxi app's map
+  // screens. A marketing site must let people zoom (WCAG 1.4.4), so the landing
+  // routes lift that while they are mounted and restore it on the way out.
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="viewport"]');
+    if (!meta) return undefined;
+    const previous = meta.getAttribute('content');
+    meta.setAttribute('content', 'width=device-width, initial-scale=1');
+    return () => meta.setAttribute('content', previous);
+  }, []);
+
   // index.html ships a static title and description. Applying the CMS values at
   // runtime keeps them editable; crawlers that do not run JS still see the
   // build-time copy, so the two should be kept roughly in step.

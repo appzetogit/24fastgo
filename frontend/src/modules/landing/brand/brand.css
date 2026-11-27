@@ -1,0 +1,124 @@
+/* 24FastGo brand tokens - the single source for colour, type, shape and motion
+   on the marketing site. Every value traces back to the logo (see geometry.js).
+
+   Contrast, WCAG 2.x, checked by hand:
+     white on navy              15.6:1
+     yellow on navy             11.5:1   navy on yellow, same
+     on-navy-muted on navy       7.7:1
+     ink on paper               14.1:1
+     ink-muted on paper          6.2:1
+     yellow-ink on white         4.9:1
+   Yellow on white/paper is 1.35:1, so yellow is never text on a light
+   surface: it is a fill with navy on top, or yellow-ink where a yellow-family
+   word must sit on paper. */
+
+:root {
+  /* Colour - the logo is 72% navy, 12% yellow, 12% white. */
+  --fg-navy: #0A263C;
+  --fg-navy-deep: #061827;     /* footer, recessed bands */
+  --fg-navy-raised: #10324D;   /* a layer above navy: depth without shadow */
+  --fg-yellow: #FBDE2B;
+  --fg-yellow-ink: #8A6D00;
+  --fg-white: #FFFFFF;
+  --fg-paper: #F6F4EC;         /* warm light field, not pure white */
+  --fg-ink: #0A263C;           /* text on paper is the logo navy */
+  --fg-ink-muted: #4A5D6E;
+  --fg-on-navy-muted: #A9B8C6;
+  --fg-rule-on-paper: rgba(10, 38, 60, 0.14);
+  --fg-rule-on-navy: rgba(255, 255, 255, 0.14);
+  --fg-focus: var(--fg-yellow);
+
+  /* Type. Archivo, heavy and a little wide, for the logo's dense geometric
+     letters; Anek for reading - it has matching Devanagari and Kannada
+     families, so Hindi or Kannada can follow without a second design. */
+  --fg-font-display: 'Archivo', 'Arial Black', system-ui, sans-serif;
+  --fg-font-body: 'Anek Latin', 'Segoe UI', system-ui, sans-serif;
+  --fg-display-stretch: 112%;
+  --fg-display-weight: 800;
+
+  /* Shape. One module: stroke = 64, cut = 13 over 64 (about 11.5deg), and the
+     bar's curve has a radius equal to its thickness. Translated to UI:
+       - right ends are cut forward by --fg-cut-ratio x height
+       - one corner, bottom-left, curves; the others stay square
+       - no outlines, no drop shadows: depth comes from navy layers */
+  --fg-slant: 11.5deg;
+  --fg-cut-ratio: 0.203;
+  --fg-cut-44: 9px;
+  --fg-cut-48: 10px;
+  --fg-cut-64: 13px;
+  --fg-curve-sm: 12px;
+  --fg-curve-md: 24px;
+  --fg-curve-lg: 64px;
+  --fg-tile-radius: 16.8%;     /* the app-icon tile: 50 of 297 */
+  --fg-touch: 44px;
+
+  /* Motion. "go" settles quickly like a car pulling away; "swing" is for the
+     road bending into place. Only transform and opacity are animated. */
+  --fg-ease-go: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --fg-ease-swing: cubic-bezier(0.65, 0, 0.35, 1);
+  --fg-dur-tap: 160ms;
+  --fg-dur-move: 280ms;
+  --fg-dur-enter: 480ms;
+  --fg-dur-intro: 900ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fg-dur-tap: 0ms;
+    --fg-dur-move: 0ms;
+    --fg-dur-enter: 0ms;
+    --fg-dur-intro: 0ms;
+  }
+}
+
+/* The mark's parts pivot about their own geometry (see geometry.js), so a
+   rotate or scale on either one moves it the way the logo would. */
+.fg-mark { display: block; overflow: visible; }
+.fg-mark__road { transform-box: view-box; transform-origin: 158px 243px; }
+.fg-mark__bar { transform-box: view-box; transform-origin: 62px 100px; }
+
+/* Logo lockups. The landing stylesheet forces its body font on every element
+   with !important, so the wordmark answers with a more specific selector. */
+.fg-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--fg-white);
+  text-decoration: none;
+  line-height: 1;
+}
+
+.fg-logo__mark,
+.fg-logo__img { flex: none; height: 2rem; width: auto; }
+.fg-logo--full .fg-logo__mark,
+.fg-logo--full .fg-logo__img { height: 3rem; }
+.fg-logo__img { border-radius: var(--fg-tile-radius); }
+
+.fg-logo__text { display: inline-flex; flex-direction: column; gap: 0.3rem; }
+
+.fg-logo .fg-logo__word,
+.landing-24fastgo .fg-logo .fg-logo__word,
+.landing-24fastgo .fg-logo .fg-logo__word * {
+  font-family: var(--fg-font-display) !important;
+  font-weight: var(--fg-display-weight);
+  font-stretch: var(--fg-display-stretch);
+  font-size: 1.4rem;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.fg-logo__primary { color: var(--fg-white); }
+.fg-logo__secondary { color: var(--fg-yellow); }
+
+.fg-logo__tagline {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--fg-on-navy-muted);
+}
+
+/* On paper the road turns navy (BrandMark tone="light") and the yellow half of
+   the wordmark would fail contrast, so both halves are ink. */
+.fg-logo--light .fg-logo__primary,
+.fg-logo--light .fg-logo__secondary { color: var(--fg-ink); }
+.fg-logo--light .fg-logo__tagline { color: var(--fg-ink-muted); }
