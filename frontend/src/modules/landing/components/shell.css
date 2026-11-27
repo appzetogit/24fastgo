@@ -1,0 +1,365 @@
+/* Site chrome: header, mobile menu, footer and the intro. Scoped to the
+   landing wrapper like the rest of the landing styles. Values come from
+   brand/brand.css. */
+
+/* index.css sets `overflow-x: hidden !important` on html, body and #root for
+   the taxi app. `hidden` turns each of them into a scroll container that never
+   scrolls, so `position: sticky` attaches to the wrong box and the header
+   scrolls away with the page. `clip` stops sideways scroll the same way
+   without creating a scroll container. Only while a landing page is mounted. */
+html:has(.landing-24fastgo),
+html:has(.landing-24fastgo) body,
+html:has(.landing-24fastgo) #root {
+  overflow-x: clip !important;
+}
+
+/* ---------------------------------------------------------------- Header */
+.landing-24fastgo .fg-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: var(--fg-navy);
+  border-bottom: 1px solid var(--fg-rule-on-navy);
+}
+
+.landing-24fastgo .fg-header__bar {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  height: 72px;
+}
+
+.landing-24fastgo .fg-header__home {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--fg-touch);
+  margin-right: auto;
+  text-decoration: none;
+}
+
+.landing-24fastgo .fg-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.landing-24fastgo .fg-nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--fg-touch);
+  padding: 0 0.7rem;
+  color: var(--fg-on-navy-muted);
+  font-size: 0.98rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color var(--fg-dur-tap) linear;
+}
+
+.landing-24fastgo .fg-nav__link:hover,
+.landing-24fastgo .fg-nav__link[aria-current='page'] {
+  color: var(--fg-white);
+}
+
+/* The active page carries a small piece of the logo's bar: same yellow, same
+   forward cut. */
+.landing-24fastgo .fg-nav__link::after {
+  content: '';
+  position: absolute;
+  left: 0.7rem;
+  bottom: 6px;
+  width: 22px;
+  height: 4px;
+  background: var(--fg-yellow);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 1px) 100%, 0 100%);
+  transform: skewX(calc(var(--fg-slant) * -1)) scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--fg-dur-move) var(--fg-ease-go);
+}
+
+.landing-24fastgo .fg-nav__link[aria-current='page']::after {
+  transform: skewX(calc(var(--fg-slant) * -1)) scaleX(1);
+}
+
+.landing-24fastgo .fg-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.landing-24fastgo .fg-header__toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--fg-touch);
+  height: var(--fg-touch);
+  margin-right: -10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-white);
+  cursor: pointer;
+}
+
+.landing-24fastgo .fg-header :focus-visible:not(.fg-btn) {
+  outline: 2px solid var(--fg-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1099px) {
+  .landing-24fastgo .fg-nav { display: none; }
+  .landing-24fastgo .fg-header__toggle { display: inline-flex; }
+}
+
+@media (max-width: 560px) {
+  .landing-24fastgo .fg-header__bar { height: 64px; }
+  .landing-24fastgo .fg-header__book { display: none; }
+}
+
+/* ----------------------------------------------------------- Mobile menu */
+.landing-24fastgo .fg-menu {
+  position: fixed;
+  inset: 72px 0 0;
+  z-index: 999;
+  overflow-y: auto;
+  background: var(--fg-navy);
+  animation: fg-menu-in var(--fg-dur-move) var(--fg-ease-go);
+}
+
+@media (max-width: 560px) {
+  .landing-24fastgo .fg-menu { inset: 64px 0 0; }
+}
+
+@keyframes fg-menu-in {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: none; }
+}
+
+.landing-24fastgo .fg-menu__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  min-height: 100%;
+  padding-top: 1rem;
+  padding-bottom: 2rem;
+}
+
+.landing-24fastgo .fg-menu__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.landing-24fastgo .fg-menu__link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 52px;
+  border-bottom: 1px solid var(--fg-rule-on-navy);
+  color: var(--fg-white);
+  font-family: var(--fg-font-display) !important;
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-stretch: var(--fg-display-stretch);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.landing-24fastgo .fg-menu__link[aria-current='page']::before {
+  content: '';
+  flex: none;
+  width: 18px;
+  height: 6px;
+  background: var(--fg-yellow);
+  transform: skewX(calc(var(--fg-slant) * -1));
+}
+
+.landing-24fastgo .fg-menu__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: auto;
+}
+
+.landing-24fastgo .fg-menu__help {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: var(--fg-touch);
+  color: var(--fg-on-navy-muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* ---------------------------------------------------------------- Footer */
+.landing-24fastgo .fg-footer {
+  margin-top: auto;
+  padding: 4.5rem 0 2rem;
+  background: var(--fg-navy-deep);
+  color: var(--fg-on-navy-muted);
+}
+
+.landing-24fastgo .fg-footer a {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--fg-dur-tap) linear;
+}
+
+.landing-24fastgo .fg-footer a:hover { color: var(--fg-white); }
+
+.landing-24fastgo .fg-footer a:focus-visible {
+  outline: 2px solid var(--fg-focus);
+  outline-offset: 2px;
+}
+
+.landing-24fastgo .fg-footer__road { --mh: 112px; margin-bottom: 3.5rem; }
+
+.landing-24fastgo .fg-footer__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  gap: 2.5rem;
+}
+
+.landing-24fastgo .fg-footer__name {
+  margin: 0;
+  font-family: var(--fg-font-display) !important;
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-stretch: var(--fg-display-stretch);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.landing-24fastgo .fg-footer__name span { font-family: inherit !important; }
+
+.landing-24fastgo .fg-footer__tagline {
+  margin: 0.5rem 0 0;
+  color: var(--fg-white);
+  font-weight: 600;
+}
+
+.landing-24fastgo .fg-footer__desc {
+  max-width: 38ch;
+  margin: 1rem 0 1.25rem;
+  line-height: 1.55;
+}
+
+.landing-24fastgo .fg-footer__contact,
+.landing-24fastgo .fg-footer__col ul,
+.landing-24fastgo .fg-footer__legal,
+.landing-24fastgo .fg-footer__stores {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.landing-24fastgo .fg-footer__contact a,
+.landing-24fastgo .fg-footer__line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.45rem 0;
+  color: var(--fg-white);
+}
+
+.landing-24fastgo .fg-footer__contact svg {
+  flex: none;
+  margin-top: 0.1rem;
+  color: var(--fg-yellow);
+}
+
+.landing-24fastgo .fg-footer__heading {
+  margin: 0 0 1rem;
+  color: var(--fg-white);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.landing-24fastgo .fg-footer__col a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+}
+
+.landing-24fastgo .fg-footer__strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-top: 3rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--fg-rule-on-navy);
+}
+
+.landing-24fastgo .fg-footer__cities { margin: 0; color: var(--fg-white); font-weight: 600; }
+.landing-24fastgo .fg-footer__cities span { color: var(--fg-on-navy-muted); font-weight: 500; }
+
+.landing-24fastgo .fg-footer__stores { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+.landing-24fastgo .fg-footer__stores a { color: var(--fg-white); font-weight: 600; }
+
+.landing-24fastgo .fg-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--fg-rule-on-navy);
+  font-size: 0.9rem;
+}
+
+.landing-24fastgo .fg-footer__bottom p { margin: 0; }
+
+.landing-24fastgo .fg-footer__legal { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+
+.landing-24fastgo .fg-footer__legal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+}
+
+@media (max-width: 991px) {
+  .landing-24fastgo .fg-footer__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .landing-24fastgo .fg-footer__about { grid-column: 1 / -1; }
+}
+
+@media (max-width: 560px) {
+  .landing-24fastgo .fg-footer { padding-top: 3rem; }
+  .landing-24fastgo .fg-footer__road { --mh: 72px; margin-bottom: 2.5rem; }
+  .landing-24fastgo .fg-footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+  .landing-24fastgo .fg-footer__col a,
+  .landing-24fastgo .fg-footer__legal a { min-height: var(--fg-touch); }
+  .landing-24fastgo .fg-footer__contact a,
+  .landing-24fastgo .fg-footer__line { min-height: var(--fg-touch); align-items: center; }
+}
+
+/* ----------------------------------------------------------------- Intro */
+.fg-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  pointer-events: none;
+}
+
+.fg-intro__veil {
+  position: absolute;
+  inset: 0;
+  background: var(--fg-navy);
+}
+
+/* Same place and size as the boot screen in index.html: centred, 72px wide. */
+.fg-intro__stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.fg-intro__mark { width: 72px; height: auto; will-change: transform; }

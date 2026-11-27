@@ -1,249 +1,110 @@
+import { useRef } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { useLanding } from '../landingContentContext';
-import useEnquiryForm from '../useEnquiryForm';
-import { LANDING_ICONS } from '../useLandingContent';
-import React, { useRef, useState } from 'react';
-import { UserCheck, Shield, Clock, Award, CheckCircle2, FileText, Smartphone } from 'lucide-react';
-import useReveal from '../hooks/useReveal';
+import PageHead from '../ui/PageHead';
+import EnquiryForm from '../ui/EnquiryForm';
+import useReveal from '../ui/useReveal';
+import '../ui/ui.css';
+import './pages.css';
+
+/**
+ * Drivers. The steps are the driver app's real sign-up flow (phone OTP,
+ * details, vehicle, documents, approval). The documents list comes from the
+ * CMS. No insurance, earnings or "within 24 hours" promises.
+ * Posts as type "driver" with city and experience.
+ */
+const DRIVER_APP = '/taxi/driver';
+
+const STEPS = [
+  { title: 'Verify your phone', text: 'Start in the driver app with your mobile number and a one-time code.' },
+  { title: 'Add your details and vehicle', text: 'Tell us about yourself and the vehicle you will drive.' },
+  { title: 'Upload your documents', text: 'Photograph each document from your phone.' },
+  { title: 'Get approved, then go online', text: 'Check your status in the app. Once approved, take trips when you choose.' },
+];
 
 const Driver = () => {
-  const pageRef = useRef(null);
-  useReveal(pageRef);
+  const ref = useRef(null);
+  const { launchCities = [], driverPage = {} } = useLanding();
+  const docs = driverPage.requiredDocs || [];
+  useReveal(ref);
 
-  const { submitted, sending, error, submit } = useEnquiryForm('driver');
-  const [driverName, setDriverName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [city, setCity] = useState('Bengaluru');
-  const [experience, setExperience] = useState('3-5 Years');
-
-  const handleSubmit = (e) => {
-    submit(e, {
-      name: driverName,
-      phone,
-      city,
-      experience,
-    });
-  };
-
-  const { driverPage } = useLanding();
-  const requiredDocs = driverPage.requiredDocs || [];
-  const driverPerks = (driverPage.perks || []).map((item) => ({
-    ...item,
-    icon: LANDING_ICONS[item.icon] || Award,
-  }));
-
+  const fields = [
+    { name: 'name', label: 'Your name', required: true, autoComplete: 'name', half: true },
+    { name: 'phone', label: 'Mobile number', type: 'tel', required: true, autoComplete: 'tel', half: true },
+    {
+      name: 'city',
+      label: 'City',
+      type: 'select',
+      required: true,
+      options: [...launchCities.map((c) => c.name), 'Somewhere else'],
+      half: true,
+    },
+    {
+      name: 'experience',
+      label: 'Driving experience',
+      type: 'select',
+      options: ['Less than a year', '1 to 3 years', '3 to 5 years', 'More than 5 years'],
+      half: true,
+    },
+  ];
 
   return (
-    <div className="driver-page animate-fade-in" ref={pageRef}>
-      <div className="page-hero">
-        <div className="container">
-          <span className="page-tag">{driverPage.tag}</span>
-          <h1 className="page-title">{driverPage.title}</h1>
-          <p className="page-subtitle">
-            Become a 24FastGo Driver Partner. Enjoy daily/weekly settlements, zero arbitrary account blocks, and dedicated support for captains.
-          </p>
-        </div>
-      </div>
+    <div ref={ref}>
+      <PageHead
+        id="driver-title"
+        title="Drive with 24FastGo"
+        lede="Bike, auto, car or truck: sign up in the driver app, get approved, and take trips on your own hours."
+        art="bike"
+      >
+        <a href={DRIVER_APP} className="fg-btn">
+          Sign up in the driver app <ArrowRight size={18} className="fg-btn__arrow" aria-hidden="true" />
+        </a>
+      </PageHead>
 
-      <section className="section-padding">
-        <div className="container driver-grid">
-          {/* Left Details */}
-          <div className="driver-info">
-            <h2 className="section-title">{driverPage.perksHeading}</h2>
-            
-            <div className="driver-perks" data-reveal-stagger>
-              {driverPerks.map((perk, index) => {
-                const PerkIcon = perk.icon;
-                return (
-                  <div className="d-perk" key={index}>
-                    <PerkIcon size={24} style={{ color: 'var(--accent-fg)' }} />
-                    <div>
-                      <h4>{perk.title}</h4>
-                      <p>{perk.desc}</p>
-                    </div>
+      <section className="fg-sec fg-sec--paper" aria-labelledby="drive-steps">
+        <div className="container fg-split">
+          <div data-reveal>
+            <h2 id="drive-steps" className="fg-h2">How signing up <em>works</em></h2>
+            <ol className="fg-steps">
+              {STEPS.map((s) => (
+                <li key={s.title}>
+                  <div>
+                    <h3>{s.title}</h3>
+                    <p>{s.text}</p>
                   </div>
-                );
-              })}
-            </div>
-
-            <div className="docs-box mt-8">
-              <h3 className="docs-title"><FileText size={18} style={{ color: 'var(--accent-fg)' }} /> Documents Required for Verification</h3>
-              <div className="docs-list">
-                {requiredDocs.map((doc, idx) => (
-                  <div key={idx} className="doc-item">
-                    <CheckCircle2 size={16} style={{ color: 'var(--accent-fg)' }} />
-                    <span>{doc}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+                </li>
+              ))}
+            </ol>
           </div>
-
-          {/* Right Driver Onboarding Form */}
-          <div className="driver-form-card" data-reveal>
-            <h3 className="form-card-title">{driverPage.formTitle}</h3>
-            <p className="form-card-sub">{driverPage.formSubtitle}</p>
-
-            {submitted ? (
-              <div className="form-success text-center py-6">
-                <CheckCircle2 size={50} style={{ color: 'var(--accent-fg)' }} className="mx-auto mb-4" />
-                <h4 className="text-xl font-bold text-white mb-2">Registration Submitted!</h4>
-                <p className="text-gray-300 text-sm">
-                  Our Driver Onboarding Center will call <strong>{phone}</strong> to schedule document verification.
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="c-form">
-                <div className="input-group">
-                  <label>Full Driver Name</label>
-                  <input 
-                    type="text" 
-                    required 
-                    placeholder="Enter full name as per DL"
-                    value={driverName}
-                    onChange={(e) => setDriverName(e.target.value)}
-                  />
-                </div>
-
-                <div className="input-group">
-                  <label>Mobile Number</label>
-                  <input 
-                    type="tel" 
-                    required 
-                    placeholder="+91 98765 43210"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                  />
-                </div>
-
-                <div className="input-group">
-                  <label>Current Operating City</label>
-                  <select value={city} onChange={(e) => setCity(e.target.value)}>
-                    <option value="Bengaluru">Bengaluru</option>
-                    <option value="Mangaluru">Mangaluru</option>
-                    <option value="Hubballi">Hubballi</option>
-                  </select>
-                </div>
-
-                <div className="input-group">
-                  <label>Driving Experience</label>
-                  <select value={experience} onChange={(e) => setExperience(e.target.value)}>
-                    <option value="1-3 Years">1 - 3 Years</option>
-                    <option value="3-5 Years">3 - 5 Years</option>
-                    <option value="5+ Years">5+ Years</option>
-                  </select>
-                </div>
-
-                {error && (
-                  <p style={{ color: '#e11d48', fontSize: '0.85rem', marginBottom: '0.75rem' }}>{error}</p>
-                )}
-                <button type="submit" className="btn btn-accent w-full mt-4" disabled={sending}>
-                  {sending ? 'Sending\u2026' : 'Register as Driver Captain'} </button>
-              </form>
-            )}
+          <div className="fg-panel" data-reveal>
+            <h2 className="fg-h3">Questions before you start?</h2>
+            <p>Leave your number and we will call you.</p>
+            <EnquiryForm
+              type="driver"
+              fields={fields}
+              submitLabel="Call me back"
+              doneTitle="Thanks. We will call you."
+              doneText="Someone from our team will ring you. You can also start signing up in the driver app now."
+            />
           </div>
         </div>
       </section>
 
-      <style>{`
-        .landing-24fastgo {
-          .driver-grid {
-            display: grid;
-            grid-template-columns: 1.1fr 0.9fr;
-            gap: 50px;
-            align-items: start;
-          }
-
-          .driver-perks {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            margin-top: 20px;
-          }
-
-          .d-perk {
-            display: flex;
-            gap: 16px;
-            background: #FFFFFF;
-            border: 1px solid #E2E8F0;
-            border-radius: 12px;
-            padding: 20px;
-          }
-
-          .d-perk h4 {
-            font-size: 16px;
-            font-weight: 700;
-            color: #0F172A;
-            margin-bottom: 4px;
-          }
-
-          .d-perk p {
-            font-size: 13.5px;
-            color: #64748B;
-            line-height: 1.5;
-          }
-
-          .docs-box {
-            background: var(--navy-dark);
-            --accent-fg: var(--brand-yellow);
-            border: 1px solid rgba(251, 222, 43, 0.3);
-            border-radius: 12px;
-            padding: 20px;
-            color: #FFFFFF;
-          }
-
-          .docs-title {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--accent-fg);
-            margin-bottom: 14px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-          }
-
-          .docs-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-          }
-
-          .doc-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 13.5px;
-            color: #CBD5E1;
-          }
-
-          .driver-form-card {
-            background: #0C1B30;
-            --accent-fg: var(--brand-yellow);
-            border: 1px solid rgba(251, 222, 43, 0.3);
-            border-radius: 16px;
-            padding: 32px;
-            color: #FFFFFF;
-            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.3);
-          }
-
-          @media (max-width: 992px) {
-            .driver-grid {
-              grid-template-columns: 1fr;
-              gap: 34px;
-            }
-          }
-
-          @media (max-width: 640px) {
-            .driver-form-card, .d-perk, .docs-box {
-              padding: 20px 18px;
-            }
-            .d-perk {
-              flex-direction: column;
-              gap: 10px;
-            }
-          }
-      
-        }
-      `}</style>
+      {docs.length > 0 && (
+        <section className="fg-sec fg-sec--navy" aria-labelledby="drive-docs">
+          <div className="container fg-split">
+            <div data-reveal>
+              <h2 id="drive-docs" className="fg-h2">Keep these <em>ready</em></h2>
+              <p className="fg-lede">You will upload them during sign-up.</p>
+            </div>
+            <ul className="fg-checks" data-reveal>
+              {docs.map((d) => (
+                <li key={d}>{d}</li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
     </div>
   );
 };

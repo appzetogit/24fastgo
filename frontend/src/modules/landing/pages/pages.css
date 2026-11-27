@@ -1,0 +1,120 @@
+/* Inner pages. Shared blocks live in ui/ui.css; this holds the few things
+   only one page needs. */
+
+/* Services: the rate table. */
+.landing-24fastgo .fg-rates {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 2px solid var(--fg-navy);
+  font-size: 1.05rem;
+}
+
+.landing-24fastgo .fg-rates th,
+.landing-24fastgo .fg-rates td {
+  padding: 1rem 0.75rem 1rem 0;
+  border-bottom: 1px solid var(--fg-rule-on-paper);
+  text-align: left;
+  vertical-align: top;
+}
+
+.landing-24fastgo .fg-rates thead th {
+  padding-top: 0.75rem;
+  color: var(--fg-ink-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.landing-24fastgo .fg-rates tbody th { font-weight: 700; }
+.landing-24fastgo .fg-rates tbody th span { display: block; color: var(--fg-ink-muted); font-weight: 500; font-size: 0.92rem; }
+.landing-24fastgo .fg-rates td:last-child { font-weight: 800; white-space: nowrap; }
+
+/* About: founders. */
+.landing-24fastgo .fg-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 2rem; margin: 2rem 0 0; padding: 0; list-style: none; }
+.landing-24fastgo .fg-person { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 1rem; align-items: center; }
+.landing-24fastgo .fg-person__photo {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 0 0 0 36px;
+  background: var(--fg-navy);
+}
+.landing-24fastgo .fg-person__initials {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 0 0 0 36px;
+  background: var(--fg-navy);
+  color: var(--fg-yellow);
+  font-family: var(--fg-font-display) !important;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+.landing-24fastgo .fg-person h3 { margin: 0; font-size: 1.15rem; }
+.landing-24fastgo .fg-person p { margin: 0.15rem 0 0; color: var(--fg-ink-muted); }
+.landing-24fastgo .fg-person__bio { grid-column: 1 / -1; margin: 0; color: var(--fg-ink-muted); }
+
+/* Lists of plain words: documents, cities, placements. */
+.landing-24fastgo .fg-checks { margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.landing-24fastgo .fg-checks li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--fg-rule-on-paper);
+  font-weight: 600;
+}
+.landing-24fastgo .fg-sec--navy .fg-checks li { border-top-color: var(--fg-rule-on-navy); }
+.landing-24fastgo .fg-checks li::before {
+  content: '';
+  width: 14px;
+  height: 6px;
+  margin-top: 0.55em;
+  background: var(--fg-yellow);
+  transform: skewX(calc(var(--fg-slant) * -1));
+}
+
+/* Advertise: placement entries. */
+.landing-24fastgo .fg-places { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(1.5rem, 4vw, 3rem); margin: 2.5rem 0 0; padding: 0; list-style: none; }
+.landing-24fastgo .fg-places li { padding: 1.4rem 0; border-top: 2px solid var(--fg-navy); }
+.landing-24fastgo .fg-places h3 { margin: 0; }
+.landing-24fastgo .fg-places p { margin: 0.4rem 0 0; color: var(--fg-ink-muted); }
+.landing-24fastgo .fg-places .fg-feats { font-size: 0.9rem; }
+@media (max-width: 760px) { .landing-24fastgo .fg-places { grid-template-columns: 1fr; } }
+
+/* Contact: the ways to reach us, big. */
+.landing-24fastgo .fg-ways { margin: 0; padding: 0; list-style: none; }
+.landing-24fastgo .fg-ways li { border-top: 2px solid var(--fg-navy); }
+.landing-24fastgo .fg-ways li:last-child { border-bottom: 2px solid var(--fg-navy); }
+.landing-24fastgo .fg-ways a,
+.landing-24fastgo .fg-ways .fg-ways__static {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 1.25rem 0;
+  color: var(--fg-ink);
+  text-decoration: none;
+}
+.landing-24fastgo .fg-ways span { color: var(--fg-ink-muted); font-weight: 600; font-size: 0.92rem; }
+.landing-24fastgo .fg-ways strong {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--fg-ink);
+  font-family: var(--fg-font-display) !important;
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  font-weight: 800;
+  font-stretch: var(--fg-display-stretch);
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.landing-24fastgo .fg-ways a .fg-ways__arrow { transition: transform var(--fg-dur-move) var(--fg-ease-go); }
+.landing-24fastgo .fg-ways a:hover .fg-ways__arrow { transform: translateX(6px); }
+
+/* Driver: the two ways in. */
+.landing-24fastgo .fg-twoways { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; margin-top: 2rem; }
+
+/* About: cities. */
+.landing-24fastgo .fg-cities li { font-weight: 400; }
+.landing-24fastgo .fg-cities strong { display: block; }
+.landing-24fastgo .fg-cities__note { display: block; margin-top: 0.2rem; color: var(--fg-on-navy-muted); }

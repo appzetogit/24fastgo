@@ -1,402 +1,185 @@
-import React from 'react';
-import { Phone, Mail, MapPin, ShieldCheck, Clock, MessageCircle } from 'lucide-react';
+import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { scrollToTop } from '../hooks/useSmoothScroll';
 import { useLanding } from '../landingContentContext';
-import BrandLogo from '../brand/BrandLogo';
+import { pathForTab } from '../landingTabs';
+import useAppModules from '../useAppModules';
+import RoadBand from '../brand/RoadBand';
+import './shell.css';
 
+const EXPLORE = [
+  { id: 'services', label: 'Services' },
+  { id: 'about', label: 'About 24FastGo' },
+  { id: 'corporate', label: 'Corporate travel' },
+  { id: 'contact', label: 'Contact' },
+];
+
+const EARN = [
+  { id: 'driver', label: 'Drive with us' },
+  { id: 'partner', label: 'Attach your fleet' },
+  { id: 'advertise', label: 'Advertise' },
+];
+
+const LEGAL = [
+  { href: '/support', label: 'Support' },
+  { href: '/faq', label: 'FAQ' },
+  { href: '/privacy', label: 'Privacy' },
+  { href: '/terms', label: 'Terms' },
+  { href: '/refund', label: 'Refunds' },
+  { href: '/cancellation', label: 'Cancellation' },
+];
+
+const telHref = (value) => `tel:${String(value || '').replace(/[^\d+]/g, '')}`;
+
+/**
+ * Footer. Every contact line, city and store link comes from the CMS and is
+ * left out when empty; the services column lists only the app modules that are
+ * switched on, so it can never advertise something the app does not do.
+ */
 const Footer = ({ setActiveTab }) => {
-  const { contact: CONTACT, launchCities: LAUNCH_CITIES, waLink, brand, footer } = useLanding();
-  const handleNavClick = (id) => {
+  const { contact = {}, launchCities = [], waLink, brand = {}, footer = {} } = useLanding();
+  const modules = useAppModules();
+
+  const go = (e, id) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
     setActiveTab(id);
     scrollToTop();
   };
 
+  const wordmark = `${brand.wordmarkPrimary || '24'}${brand.wordmarkSecondary || 'FastGo'}`;
+  const stores = [
+    { url: brand.playStoreUrl, label: 'Get it on Google Play' },
+    { url: brand.appStoreUrl, label: 'Download on the App Store' },
+  ].filter((s) => s.url);
+
   return (
-    <footer className="footer-container">
+    <footer className="fg-footer">
       <div className="container">
-        <div className="footer-top-grid">
-          {/* Brand Info */}
-          <div className="footer-brand">
-            <div className="footer-logo">
-              <BrandLogo variant="full" />
-            </div>
-            <p className="footer-desc">{footer.description}</p>
+        <RoadBand className="fg-footer__road" title={wordmark} />
 
-            <div className="footer-contacts">
-              <div className="contact-item">
-                <Phone size={16} style={{ color: 'var(--accent-fg)' }} />
-                <span>
-                  Call us: <strong>{CONTACT.tollFree}</strong>
-                </span>
-              </div>
-              <div className="contact-item">
-                <MessageCircle size={16} style={{ color: 'var(--accent-fg)' }} />
-                <span>
-                  WhatsApp:{' '}
-                  <a href={waLink()} target="_blank" rel="noreferrer" className="footer-inline-link">
-                    {CONTACT.whatsappDisplay}
-                  </a>
-                </span>
-              </div>
-              <div className="contact-item">
-                <Mail size={16} style={{ color: 'var(--accent-fg)' }} />
-                <span>
-                  Email:{' '}
-                  <a href={`mailto:${CONTACT.email}`} className="footer-inline-link">
-                    {CONTACT.email}
-                  </a>
-                </span>
-              </div>
-              <div className="contact-item">
-                <MapPin size={16} style={{ color: 'var(--accent-fg)' }} />
-                <span>Office: {CONTACT.address}</span>
-              </div>
-            </div>
-          </div>
+        <div className="fg-footer__grid">
+          <div className="fg-footer__about">
+            <p className="fg-footer__name">
+              <span className="fg-logo__primary">{brand.wordmarkPrimary || '24'}</span>
+              <span className="fg-logo__secondary">{brand.wordmarkSecondary || 'FastGo'}</span>
+            </p>
+            {brand.tagline && <p className="fg-footer__tagline">{brand.tagline}</p>}
+            {footer.description && <p className="fg-footer__desc">{footer.description}</p>}
 
-          {/* Quick Links */}
-          <div className="footer-col">
-            <h4 className="footer-heading">Quick Links</h4>
-            <ul className="footer-links">
-              <li><button onClick={() => handleNavClick('home')}>Home</button></li>
-              <li><button onClick={() => handleNavClick('about')}>About Us</button></li>
-              <li><button onClick={() => handleNavClick('services')}>Our Services</button></li>
-              <li><button onClick={() => handleNavClick('corporate')}>Corporate Travel</button></li>
-              <li><button onClick={() => handleNavClick('partner')}>Partner With Us</button></li>
-              <li><button onClick={() => handleNavClick('driver')}>Attach Driver/Cab</button></li>
-              <li><button onClick={() => handleNavClick('advertise')}>Advertise with 24FastGo</button></li>
-              <li><button onClick={() => handleNavClick('contact')}>Contact Us</button></li>
+            <ul className="fg-footer__contact">
+              {contact.tollFree && (
+                <li>
+                  <a href={telHref(contact.tollFree)}>
+                    <Phone size={18} aria-hidden="true" />
+                    <span>{contact.tollFree}</span>
+                  </a>
+                </li>
+              )}
+              {contact.whatsapp && (
+                <li>
+                  <a href={waLink()} target="_blank" rel="noreferrer">
+                    <MessageCircle size={18} aria-hidden="true" />
+                    <span>WhatsApp {contact.whatsappDisplay || ''}</span>
+                  </a>
+                </li>
+              )}
+              {contact.email && (
+                <li>
+                  <a href={`mailto:${contact.email}`}>
+                    <Mail size={18} aria-hidden="true" />
+                    <span>{contact.email}</span>
+                  </a>
+                </li>
+              )}
+              {contact.address && (
+                <li>
+                  {contact.mapsUrl ? (
+                    <a href={contact.mapsUrl} target="_blank" rel="noreferrer">
+                      <MapPin size={18} aria-hidden="true" />
+                      <span>{contact.address}</span>
+                    </a>
+                  ) : (
+                    <span className="fg-footer__line">
+                      <MapPin size={18} aria-hidden="true" />
+                      <span>{contact.address}</span>
+                    </span>
+                  )}
+                </li>
+              )}
             </ul>
           </div>
 
-          {/* Our Services */}
-          <div className="footer-col">
-            <h4 className="footer-heading">{footer.servicesHeading}</h4>
-            <ul className="footer-links">
-              {(footer.cabServices || []).map((item, index) => (
-                <li key={index}>
-                  <button onClick={() => handleNavClick('services')}>{item.label}</button>
+          <nav className="fg-footer__col" aria-labelledby="fg-footer-explore">
+            <h2 id="fg-footer-explore" className="fg-footer__heading">Explore</h2>
+            <ul>
+              {EXPLORE.map((l) => (
+                <li key={l.id}>
+                  <a href={pathForTab(l.id)} onClick={(e) => go(e, l.id)}>{l.label}</a>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
-          {/* Mobile App & Safety */}
-          <div className="footer-col">
-            <h4 className="footer-heading">Download App</h4>
-            <p className="footer-text-sm">{brand.appBlurb}</p>
-            <div className="footer-app-badges">
-              {/* Anchors only when a store URL is set — otherwise these stay the
-                  inert badges they have always been, rather than dead links. */}
-              {[
-                { url: brand.playStoreUrl, title: 'GET IT ON', store: 'Google Play' },
-                { url: brand.appStoreUrl, title: 'Download on the', store: 'App Store' },
-              ].map((badge) => {
-                const Tag = badge.url ? 'a' : 'div';
-                const props = badge.url ? { href: badge.url, target: '_blank', rel: 'noreferrer' } : {};
-                return (
-                  <Tag key={badge.store} className="app-badge" {...props}>
-                    <span className="app-badge-title">{badge.title}</span>
-                    <span className="app-badge-store">{badge.store}</span>
-                  </Tag>
-                );
-              })}
-            </div>
+          <nav className="fg-footer__col" aria-labelledby="fg-footer-earn">
+            <h2 id="fg-footer-earn" className="fg-footer__heading">Earn with us</h2>
+            <ul>
+              {EARN.map((l) => (
+                <li key={l.id}>
+                  <a href={pathForTab(l.id)} onClick={(e) => go(e, l.id)}>{l.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-            <div className="footer-trust-mini">
-              {(footer.trustPills || []).map((pill, index) => {
-                const PillIcon = index === 0 ? ShieldCheck : Clock;
-                return (
-                  <div className="trust-pill" key={index}>
-                    <PillIcon size={14} style={{ color: 'var(--accent-fg)' }} />
-                    <span>{pill.label}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          {modules.length > 0 && (
+            <nav className="fg-footer__col" aria-labelledby="fg-footer-services">
+              <h2 id="fg-footer-services" className="fg-footer__heading">In the app</h2>
+              <ul>
+                {modules.map((m) => (
+                  <li key={m.id}>
+                    <a href={pathForTab('services')} onClick={(e) => go(e, 'services')}>{m.title}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
         </div>
 
-        <div className="footer-cities">
-          <span className="footer-cities-label">Now Live In:</span>
-          {LAUNCH_CITIES.map((c) => (
-            <span key={c.name} className="footer-city-pill">
-              <MapPin size={12} style={{ color: 'var(--accent-fg)' }} /> {c.name}
-            </span>
-          ))}
-        </div>
-
-        <div className="footer-bottom">
-          <p>{footer.copyright}</p>
-          <div className="footer-bottom-links">
-            {/* These were #privacy / #terms / #refund, which scrolled nowhere.
-                The real routes have existed all along. */}
-            <a href="/privacy">Privacy Policy</a>
-            <span>•</span>
-            <a href="/terms">Terms of Service</a>
-            <span>•</span>
-            <a href="/refund">Refund & Cancellation</a>
-            <span>•</span>
-            {/* Required credit for the Creative Commons vehicle photos.
-                Safe to delete once they are replaced with 24FastGo's own fleet photos. */}
-            <a href="/vehicles/ATTRIBUTION.md" target="_blank" rel="noreferrer">Photo Credits</a>
+        {(launchCities.length > 0 || stores.length > 0) && (
+          <div className="fg-footer__strip">
+            {launchCities.length > 0 && (
+              <p className="fg-footer__cities">
+                <span>Operating in</span>{' '}
+                {launchCities.map((c) => c.name).join(' · ')}
+              </p>
+            )}
+            {stores.length > 0 && (
+              <ul className="fg-footer__stores">
+                {stores.map((s) => (
+                  <li key={s.label}>
+                    <a href={s.url} target="_blank" rel="noreferrer">{s.label}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
+        )}
+
+        <div className="fg-footer__bottom">
+          {footer.copyright && <p>{footer.copyright}</p>}
+          <ul className="fg-footer__legal">
+            {LEGAL.map((l) => (
+              <li key={l.href}>
+                <a href={l.href}>{l.label}</a>
+              </li>
+            ))}
+            {/* Credit for the Creative Commons vehicle photos; remove with them. */}
+            <li>
+              <a href="/vehicles/ATTRIBUTION.md" target="_blank" rel="noreferrer">Photo credits</a>
+            </li>
+          </ul>
         </div>
       </div>
-
-      <style>{`
-        .landing-24fastgo {
-          .footer-container {
-            background-color: var(--navy-dark);
-            --accent-fg: var(--brand-yellow);
-            color: #94A3B8;
-            padding-top: 60px;
-            padding-bottom: 24px;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            margin-top: auto;
-          }
-
-          .footer-top-grid {
-            display: grid;
-            grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
-            gap: 40px;
-            margin-bottom: 50px;
-          }
-
-          .footer-logo {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 14px;
-          }
-
-
-
-          .footer-inline-link:hover {
-            color: var(--accent-fg);
-          }
-
-          .footer-cities {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 10px;
-            padding-bottom: 24px;
-          }
-
-          .footer-cities-label {
-            font-size: 13px;
-            font-weight: 600;
-            color: #FFFFFF;
-          }
-
-          .footer-city-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            background: rgba(251, 222, 43, 0.1);
-            border: 1px solid rgba(251, 222, 43, 0.3);
-            color: #CBD5E1;
-            font-size: 12.5px;
-            font-weight: 500;
-            padding: 5px 12px;
-            border-radius: 20px;
-          }
-
-
-
-
-          .footer-desc {
-            font-size: 13.5px;
-            line-height: 1.6;
-            color: #94A3B8;
-            margin-bottom: 20px;
-          }
-
-          .footer-contacts {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-          }
-
-          .contact-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 13px;
-            color: #CBD5E1;
-          }
-
-          .contact-item strong {
-            color: #FFFFFF;
-          }
-
-          .footer-heading {
-            color: #FFFFFF;
-            font-size: 17px;
-            font-weight: 600;
-            margin-bottom: 20px;
-            position: relative;
-          }
-
-          .footer-heading::after {
-            content: '';
-            position: absolute;
-            left: 0;
-            bottom: -6px;
-            width: 24px;
-            height: 2px;
-            background-color: var(--brand-yellow);
-            border-radius: 2px;
-          }
-
-          .footer-links {
-            list-style: none;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-          }
-
-          .footer-links button {
-            background: none;
-            border: none;
-            color: #94A3B8;
-            font-size: 14px;
-            cursor: pointer;
-            padding: 0;
-            text-align: left;
-            transition: all 0.2s;
-          }
-
-          .footer-links button:hover {
-            color: var(--accent-fg);
-            padding-left: 4px;
-          }
-
-          .footer-text-sm {
-            font-size: 13.5px;
-            line-height: 1.5;
-            margin-bottom: 16px;
-          }
-
-          .footer-app-badges {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-          }
-
-          .app-badge {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 8px;
-            padding: 8px 12px;
-            cursor: pointer;
-            transition: var(--transition);
-          }
-
-          .app-badge:hover {
-            background: rgba(251, 222, 43, 0.15);
-            border-color: var(--brand-yellow);
-          }
-
-          .app-badge-title {
-            display: block;
-            font-size: 9px;
-            color: #94A3B8;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-          }
-
-          .app-badge-store {
-            display: block;
-            font-size: 12.5px;
-            font-weight: 600;
-            color: #FFFFFF;
-          }
-
-          .footer-trust-mini {
-            display: flex;
-            gap: 12px;
-          }
-
-          .trust-pill {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(10, 38, 60, 0.8);
-            --accent-fg: var(--brand-yellow);
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 11.5px;
-            color: #CBD5E1;
-          }
-
-          .footer-bottom {
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            padding-top: 24px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 13px;
-          }
-
-          .footer-bottom-links {
-            display: flex;
-            gap: 12px;
-            align-items: center;
-          }
-
-          .footer-bottom-links a {
-            color: #94A3B8;
-            transition: color 0.2s;
-          }
-
-          .footer-bottom-links a:hover {
-            color: var(--accent-fg);
-          }
-
-          @media (max-width: 992px) {
-            .footer-top-grid {
-              grid-template-columns: 1fr 1fr;
-            }
-          }
-
-          @media (max-width: 768px) {
-            .footer-container {
-              padding-top: 40px;
-            }
-            .footer-top-grid {
-              gap: 30px;
-              margin-bottom: 30px;
-            }
-          }
-
-          @media (max-width: 576px) {
-            .footer-top-grid {
-              grid-template-columns: 1fr;
-            }
-            .footer-bottom {
-              flex-direction: column;
-              gap: 12px;
-              text-align: center;
-            }
-            .footer-bottom-links {
-              flex-wrap: wrap;
-              justify-content: center;
-            }
-
-            .contact-item {
-              align-items: flex-start;
-            }
-            /* 21px-tall text links are too small to tap reliably */
-            .footer-links button {
-              padding: 6px 0;
-            }
-          }
-      
-        }
-      `}</style>
     </footer>
   );
 };

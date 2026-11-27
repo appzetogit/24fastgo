@@ -122,3 +122,71 @@
 .fg-logo--light .fg-logo__primary,
 .fg-logo--light .fg-logo__secondary { color: var(--fg-ink); }
 .fg-logo--light .fg-logo__tagline { color: var(--fg-ink-muted); }
+
+/* ---------------------------------------------------------------------------
+   Button - the logo's yellow bar as a control. The left edge is the bar's
+   curve (radius = height), the right end is the 11.5deg cut. Focus draws
+   inside the shape, because clip-path would hide an outside ring. */
+.fg-btn {
+  --h: 48px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: var(--h);
+  padding: 0 calc(var(--h) * var(--fg-cut-ratio) + 1.1rem) 0 calc(var(--h) * 0.55);
+  border: 0;
+  border-radius: 0 0 0 var(--h);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--h) * var(--fg-cut-ratio)) 100%, 0 100%);
+  background: var(--fg-yellow);
+  color: var(--fg-navy);
+  font-family: var(--fg-font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--fg-dur-tap) var(--fg-ease-go);
+}
+
+/* landing.css gives every link `color: inherit` at higher specificity. */
+.landing-24fastgo .fg-btn { color: var(--fg-navy); }
+
+.fg-btn--sm { --h: 44px; font-size: 0.95rem; }
+.fg-btn--block { width: 100%; }
+.fg-btn:active { transform: scale(0.98); }
+.fg-btn:focus-visible { outline: 3px solid var(--fg-navy); outline-offset: -6px; }
+
+.fg-btn__arrow { flex: none; transition: transform var(--fg-dur-move) var(--fg-ease-go); }
+.fg-btn:hover .fg-btn__arrow { transform: translateX(3px); }
+
+/* ---------------------------------------------------------------------------
+   Road band - the mark with its road arm running on to the right edge, the
+   picture of "the F is a road". The strip is placed from the mark's own
+   geometry: arm top 78/175, arm height 64/175, bend centre 97/175 of the
+   mark's height across. It overlaps the arm, so there is never a seam. */
+.fg-road-band {
+  --mh: 96px;
+  position: relative;
+  height: var(--mh);
+}
+
+.fg-road-band__mark { position: relative; height: var(--mh); width: auto; }
+
+.fg-road-band__strip {
+  position: absolute;
+  top: calc(var(--mh) * 0.4457);
+  left: calc(var(--mh) * 0.5543);
+  right: 0;
+  height: calc(var(--mh) * 0.3657);
+  background: var(--fg-white);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--mh) * 0.0743) 100%, 0 100%);
+  transform-origin: 0 50%;
+  transition: transform var(--fg-dur-enter) var(--fg-ease-go);
+}
+
+/* Set by RoadBand only once it knows the band is still off-screen, so the
+   strip is never hidden when JS or IntersectionObserver is missing. */
+.fg-road-band[data-reveal='pending'] .fg-road-band__strip { transform: scaleX(0); }

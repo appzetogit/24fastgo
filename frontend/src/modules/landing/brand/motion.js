@@ -16,3 +16,9 @@ export const DUR = {
 export const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+/** The same curves as named gsap eases, for timelines. */
+export const GSAP_EASE = {
+  go: 'power3.out',
+  swing: 'power2.inOut',
+};

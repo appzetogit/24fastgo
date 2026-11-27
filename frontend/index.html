@@ -16,7 +16,23 @@
       body {
         font-family: 'Outfit', sans-serif;
       }
+      /* Marketing routes start on the brand's navy with the mark centred, so
+         the first paint is never blank white. The intro (Intro.jsx) begins on
+         exactly this frame; React replaces #root's empty state when it mounts. */
+      /* Only the empty root is styled, so nothing lingers if the route turns
+         out to be the taxi app (a redirect) and the intro never mounts. */
+      html.fg-boot #root:empty {
+        min-height: 100vh;
+        background: #0A263C url(/brand/24fastgo-mark.svg) center / 72px auto no-repeat;
+      }
     </style>
+    <script>
+      (function () {
+        var p = location.pathname.replace(/\/+$/, '') || '/';
+        var landing = ['/', '/about', '/services', '/corporate', '/partner', '/drive-with-us', '/advertise', '/contact'];
+        if (landing.indexOf(p) !== -1) document.documentElement.className += ' fg-boot';
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

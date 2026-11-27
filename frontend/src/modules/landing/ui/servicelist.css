@@ -1,0 +1,69 @@
+/* Service rows: drawing, name, one line, features, a way in. Used on Home and
+   the Services page. */
+.landing-24fastgo .fg-svc__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.landing-24fastgo .fg-svc__head { position: sticky; top: 110px; }
+.landing-24fastgo .fg-svc__head .fg-go { margin-top: 1.25rem; }
+
+.landing-24fastgo .fg-svc__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid currentColor;
+}
+
+.landing-24fastgo .fg-svc__item { border-bottom: 1px solid var(--fg-rule-on-paper); }
+.landing-24fastgo .fg-sec--navy .fg-svc__item { border-bottom-color: var(--fg-rule-on-navy); }
+
+.landing-24fastgo .fg-svc__row {
+  display: grid;
+  grid-template-columns: clamp(120px, 12vw, 160px) minmax(0, 1fr) auto;
+  gap: clamp(1rem, 2.5vw, 2rem);
+  align-items: center;
+  padding: 1.6rem 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.landing-24fastgo .fg-svc__name { display: block; }
+
+.landing-24fastgo .fg-svc__line {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--fg-ink-muted);
+  font-size: 1.05rem;
+}
+
+.landing-24fastgo .fg-sec--navy .fg-svc__line { color: var(--fg-on-navy-muted); }
+
+.landing-24fastgo .fg-svc__go {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  transition: transform var(--fg-dur-move) var(--fg-ease-go);
+}
+
+.landing-24fastgo .fg-svc__row:hover .fg-svc__go { transform: translateX(6px); }
+.landing-24fastgo .fg-svc__row:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+@media (max-width: 760px) {
+  .landing-24fastgo .fg-svc__grid { grid-template-columns: 1fr; }
+  .landing-24fastgo .fg-svc__head { position: static; text-align: center; }
+  .landing-24fastgo .fg-svc__head .fg-lede { margin-inline: auto; }
+  .landing-24fastgo .fg-svc__row {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 0.75rem;
+    text-align: center;
+  }
+  .landing-24fastgo .fg-svc__art { width: 150px; }
+  .landing-24fastgo .fg-svc__row .fg-feats { justify-content: center; }
+  .landing-24fastgo .fg-svc__go { display: none; }
+}
+
