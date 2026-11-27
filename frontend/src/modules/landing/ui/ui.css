@@ -1,0 +1,436 @@
+/* Page-level building blocks for the marketing site: sections, type, links,
+   the illustration palette, reveal motion, lists, FAQ and forms. Everything
+   reads its values from brand/brand.css. */
+
+/* ------------------------------------------------------------ Sections */
+.landing-24fastgo .fg-sec {
+  position: relative;
+  padding: clamp(4rem, 8vw, 7rem) 0;
+}
+
+.landing-24fastgo .fg-sec--paper { background: var(--fg-paper); color: var(--fg-ink); }
+.landing-24fastgo .fg-sec--white { background: var(--fg-white); color: var(--fg-ink); }
+.landing-24fastgo .fg-sec--navy { background: var(--fg-navy); color: var(--fg-white); }
+.landing-24fastgo .fg-sec--yellow { background: var(--fg-yellow); color: var(--fg-navy); }
+
+/* ---------------------------------------------------------------- Type */
+.landing-24fastgo .fg-display,
+.landing-24fastgo .fg-h2,
+.landing-24fastgo .fg-h3 {
+  margin: 0;
+  font-family: var(--fg-font-display) !important;
+  font-weight: var(--fg-display-weight);
+  font-stretch: var(--fg-display-stretch);
+  color: inherit;
+  text-wrap: balance;
+}
+
+.landing-24fastgo .fg-display {
+  font-size: clamp(2.6rem, 5.6vw, 4.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+.landing-24fastgo .fg-h2 {
+  font-size: clamp(2rem, 3.8vw, 3.1rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.landing-24fastgo .fg-h3 {
+  font-size: 1.35rem;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.landing-24fastgo .fg-display em,
+.landing-24fastgo .fg-h2 em {
+  font-style: normal;
+  color: var(--fg-yellow);
+}
+
+.landing-24fastgo .fg-sec--paper .fg-h2 em,
+.landing-24fastgo .fg-sec--white .fg-h2 em,
+.landing-24fastgo .fg-sec--yellow .fg-h2 em {
+  color: inherit;
+  background: linear-gradient(transparent 62%, var(--fg-yellow) 62%, var(--fg-yellow) 92%, transparent 92%);
+}
+
+.landing-24fastgo .fg-sec--yellow .fg-h2 em {
+  background: linear-gradient(transparent 62%, var(--fg-white) 62%, var(--fg-white) 92%, transparent 92%);
+}
+
+.landing-24fastgo .fg-lede {
+  max-width: 46ch;
+  margin: 1.1rem 0 0;
+  font-size: clamp(1.08rem, 1.4vw, 1.25rem);
+  line-height: 1.5;
+  color: var(--fg-ink-muted);
+}
+
+.landing-24fastgo .fg-sec--navy .fg-lede,
+.landing-24fastgo .fg-on-navy .fg-lede { color: var(--fg-on-navy-muted); }
+.landing-24fastgo .fg-sec--yellow .fg-lede { color: var(--fg-navy); }
+
+.landing-24fastgo p { line-height: 1.55; }
+
+/* --------------------------------------------------------------- Links */
+/* A text link with an arrow that pulls forward on hover. */
+.landing-24fastgo .fg-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: var(--fg-touch);
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  text-decoration-color: var(--fg-yellow);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 1rem;
+}
+
+.landing-24fastgo .fg-sec--yellow .fg-go { text-decoration-color: var(--fg-navy); }
+.landing-24fastgo .fg-go svg { transition: transform var(--fg-dur-move) var(--fg-ease-go); }
+.landing-24fastgo .fg-go:hover svg { transform: translateX(4px); }
+
+.landing-24fastgo .fg-go:focus-visible,
+.landing-24fastgo .fg-sec a:focus-visible,
+.landing-24fastgo .fg-sec button:focus-visible:not(.fg-btn),
+.landing-24fastgo .fg-sec summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* A navy version of the button, for yellow and paper sections. */
+.landing-24fastgo .fg-btn.fg-btn--navy { background: var(--fg-navy); color: var(--fg-white); }
+.landing-24fastgo .fg-btn.fg-btn--navy:focus-visible { outline-color: var(--fg-yellow); }
+
+/* --------------------------------------------------------- Illustration */
+.landing-24fastgo .fg-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  --art-body: var(--fg-navy);
+  --art-glass: #C9D4DE;
+  --art-accent: var(--fg-yellow);
+  --art-tyre: var(--fg-navy-deep);
+  --art-hub: var(--fg-paper);
+}
+
+.landing-24fastgo .fg-on-navy .fg-art,
+.landing-24fastgo .fg-sec--navy .fg-art {
+  --art-body: var(--fg-white);
+  --art-glass: var(--fg-navy-raised);
+  --art-accent: var(--fg-yellow);
+  --art-tyre: var(--fg-on-navy-muted);
+  --art-hub: var(--fg-navy);
+}
+
+.landing-24fastgo .art-body { fill: var(--art-body); }
+.landing-24fastgo .art-glass { fill: var(--art-glass); }
+.landing-24fastgo .art-accent { fill: var(--art-accent); }
+.landing-24fastgo .art-tyre { fill: var(--art-tyre); }
+.landing-24fastgo .art-hub { fill: var(--art-hub); }
+
+.landing-24fastgo .art-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--fg-dur-enter) var(--fg-ease-go);
+}
+
+.landing-24fastgo .fg-art {
+  transition: transform var(--fg-dur-enter) var(--fg-ease-go);
+}
+
+/* Anything that holds a drawing can make it pull forward on hover. */
+.landing-24fastgo .fg-drives:hover .fg-art,
+.landing-24fastgo .fg-drives:focus-visible .fg-art { transform: translateX(6px); }
+.landing-24fastgo .fg-drives:hover .art-spin,
+.landing-24fastgo .fg-drives:focus-visible .art-spin { transform: rotate(140deg); }
+
+/* -------------------------------------------------------------- Reveal */
+.landing-24fastgo [data-reveal] {
+  transition:
+    opacity var(--fg-dur-enter) var(--fg-ease-go),
+    transform var(--fg-dur-enter) var(--fg-ease-go);
+}
+
+.landing-24fastgo [data-reveal='pending'] {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+/* --------------------------------------------------- Feature list (·) */
+.landing-24fastgo .fg-feats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.1rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.landing-24fastgo .fg-feats > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.landing-24fastgo .fg-feats > *::before {
+  content: '';
+  width: 10px;
+  height: 4px;
+  background: var(--fg-yellow);
+  transform: skewX(calc(var(--fg-slant) * -1));
+}
+
+.landing-24fastgo .fg-sec--yellow .fg-feats > *::before { background: var(--fg-navy); }
+
+/* ----------------------------------------------------------------- FAQ */
+.landing-24fastgo .fg-faq { margin: 0; padding: 0; list-style: none; border-top: 2px solid currentColor; }
+.landing-24fastgo .fg-faq li { border-bottom: 1px solid var(--fg-rule-on-paper); }
+.landing-24fastgo .fg-sec--navy .fg-faq li { border-bottom-color: var(--fg-rule-on-navy); }
+
+.landing-24fastgo .fg-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 64px;
+  padding: 0.9rem 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.landing-24fastgo .fg-faq summary::-webkit-details-marker { display: none; }
+
+.landing-24fastgo .fg-faq summary::after {
+  content: '';
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 14px 2.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2.5px 14px no-repeat;
+  transition: transform var(--fg-dur-move) var(--fg-ease-go);
+}
+
+.landing-24fastgo .fg-faq details[open] summary::after { transform: rotate(45deg); }
+
+.landing-24fastgo .fg-faq details p {
+  max-width: 60ch;
+  margin: 0 0 1.25rem;
+  color: var(--fg-ink-muted);
+}
+
+.landing-24fastgo .fg-sec--navy .fg-faq details p { color: var(--fg-on-navy-muted); }
+
+/* --------------------------------------------------------------- Forms */
+.landing-24fastgo .fg-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.landing-24fastgo .fg-form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+.landing-24fastgo .fg-field { display: grid; gap: 0.4rem; }
+
+.landing-24fastgo .fg-field label {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.landing-24fastgo .fg-field input,
+.landing-24fastgo .fg-field select,
+.landing-24fastgo .fg-field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 0.9rem;
+  border: 2px solid var(--fg-rule-on-paper);
+  border-radius: 0 0 0 var(--fg-curve-sm);
+  background: var(--fg-white);
+  color: var(--fg-ink);
+  font: inherit;
+  font-size: 1rem;
+  transition: border-color var(--fg-dur-tap) linear;
+}
+
+.landing-24fastgo .fg-field textarea { min-height: 120px; resize: vertical; }
+
+.landing-24fastgo .fg-field input:focus,
+.landing-24fastgo .fg-field select:focus,
+.landing-24fastgo .fg-field textarea:focus {
+  outline: none;
+  border-color: var(--fg-navy);
+  box-shadow: 0 0 0 3px var(--fg-yellow);
+}
+
+.landing-24fastgo .fg-field__hint { font-size: 0.85rem; color: var(--fg-ink-muted); }
+
+.landing-24fastgo .fg-form__error {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid #B42318;
+  background: #FEF3F2;
+  color: #912018;
+  font-weight: 600;
+}
+
+.landing-24fastgo .fg-form__done {
+  padding: 1.5rem;
+  border-left: 6px solid var(--fg-yellow);
+  background: var(--fg-white);
+  color: var(--fg-ink);
+}
+
+.landing-24fastgo .fg-form__done h3 { margin: 0 0 0.4rem; }
+.landing-24fastgo .fg-form__done p { margin: 0; color: var(--fg-ink-muted); }
+
+@media (max-width: 560px) {
+  .landing-24fastgo .fg-form__row { grid-template-columns: 1fr; }
+}
+
+/* The container's side padding as a variable, for sections that bleed to the
+   screen edge (landing.css sets 24px, and 16px at 640px and below). */
+.landing-24fastgo .container { --container-pad: 24px; }
+@media (max-width: 640px) {
+  .landing-24fastgo .container { --container-pad: 16px; }
+}
+
+/* -------------------------------------------- Inner-page opening band */
+.landing-24fastgo .fg-pagehead {
+  position: relative;
+  overflow: clip;
+  padding-top: clamp(3rem, 7vw, 5.5rem);
+  background: var(--fg-navy);
+  color: var(--fg-white);
+}
+
+.landing-24fastgo .fg-pagehead__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+.landing-24fastgo .fg-pagehead__text { padding-bottom: clamp(2.5rem, 6vw, 4.5rem); }
+.landing-24fastgo .fg-pagehead__title { font-size: clamp(2.4rem, 5vw, 4.1rem); max-width: 16ch; }
+.landing-24fastgo .fg-pagehead__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; margin-top: 2rem; }
+
+/* The drawing stands on the road: its ground line sits on the road's top. */
+.landing-24fastgo .fg-pagehead__art { width: clamp(190px, 24vw, 320px); line-height: 0; }
+.landing-24fastgo .fg-pagehead__art .fg-art { margin-bottom: calc(clamp(190px, 24vw, 320px) * -0.04); }
+.landing-24fastgo .fg-pagehead__art .fg-mark { width: 100%; height: auto; }
+
+.landing-24fastgo .fg-pagehead__road { height: 28px; background: var(--fg-white); }
+
+@media (max-width: 760px) {
+  .landing-24fastgo .fg-pagehead__grid { grid-template-columns: 1fr; gap: 0; }
+  .landing-24fastgo .fg-pagehead__text { padding-bottom: 2rem; text-align: center; }
+  .landing-24fastgo .fg-pagehead__title { margin-inline: auto; }
+  .landing-24fastgo .fg-pagehead .fg-lede { margin-inline: auto; }
+  .landing-24fastgo .fg-pagehead__actions { justify-content: center; }
+  .landing-24fastgo .fg-pagehead__art { width: 160px; justify-self: center; }
+  .landing-24fastgo .fg-pagehead__art .fg-art { margin-bottom: -6px; }
+}
+
+/* ---------------------------------------------------- Closing CTA band */
+.landing-24fastgo .fg-cta__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+}
+
+.landing-24fastgo .fg-cta__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; }
+
+@media (max-width: 560px) {
+  .landing-24fastgo .fg-cta__inner,
+  .landing-24fastgo .fg-cta__actions { flex-direction: column; text-align: center; }
+}
+
+/* ----------------------------------- Split: words left, a panel right */
+.landing-24fastgo .fg-split {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: clamp(2rem, 6vw, 5.5rem);
+  align-items: start;
+}
+
+.landing-24fastgo .fg-panel {
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  background: var(--fg-white);
+  color: var(--fg-ink);
+  border-radius: 0 0 0 var(--fg-curve-lg);
+}
+
+.landing-24fastgo .fg-sec--white .fg-panel { background: var(--fg-paper); }
+.landing-24fastgo .fg-panel > .fg-h3 { margin-bottom: 0.4rem; }
+.landing-24fastgo .fg-panel > p { margin: 0 0 1.5rem; color: var(--fg-ink-muted); }
+
+@media (max-width: 900px) {
+  .landing-24fastgo .fg-split { grid-template-columns: 1fr; }
+}
+
+/* ------------------------------------------- Numbered steps (any page) */
+.landing-24fastgo .fg-steps { margin: 2rem 0 0; padding: 0; list-style: none; counter-reset: fg-step; }
+
+.landing-24fastgo .fg-steps li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 1.25rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--fg-rule-on-paper);
+  counter-increment: fg-step;
+}
+
+.landing-24fastgo .fg-sec--navy .fg-steps li { border-top-color: var(--fg-rule-on-navy); }
+
+.landing-24fastgo .fg-steps li::before {
+  content: counter(fg-step);
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 40px;
+  padding-right: 8px;
+  background: var(--fg-yellow);
+  color: var(--fg-navy);
+  border-radius: 0 0 0 40px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  font-family: var(--fg-font-display) !important;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.landing-24fastgo .fg-steps h3 { margin: 0; font-family: var(--fg-font-body) !important; font-size: 1.15rem; font-weight: 700; letter-spacing: 0; }
+.landing-24fastgo .fg-steps p { margin: 0.25rem 0 0; color: var(--fg-ink-muted); }
+.landing-24fastgo .fg-sec--navy .fg-steps p { color: var(--fg-on-navy-muted); }
+
+/* ----------------------------------- Plain rows: icon, title, one line */
+.landing-24fastgo .fg-rows { margin: 2rem 0 0; padding: 0; list-style: none; }
+
+.landing-24fastgo .fg-rows li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--fg-rule-on-paper);
+}
+
+.landing-24fastgo .fg-sec--navy .fg-rows li { border-top-color: var(--fg-rule-on-navy); }
+.landing-24fastgo .fg-rows svg { margin-top: 2px; }
+.landing-24fastgo .fg-sec--navy .fg-rows svg { color: var(--fg-yellow); }
+.landing-24fastgo .fg-rows h3 { margin: 0; font-family: var(--fg-font-body) !important; font-size: 1.1rem; font-weight: 700; letter-spacing: 0; line-height: 1.3; }
+.landing-24fastgo .fg-rows p { margin: 0.2rem 0 0; color: var(--fg-ink-muted); }
+.landing-24fastgo .fg-sec--navy .fg-rows p { color: var(--fg-on-navy-muted); }

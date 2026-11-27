@@ -1,0 +1,62 @@
+/* Callback dialog. Rendered inside .landing-24fastgo by the shell. */
+.landing-24fastgo .fg-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  overflow-y: auto;
+  background: rgba(6, 24, 39, 0.72);
+  animation: fg-modal-fade var(--fg-dur-move) linear;
+}
+
+.landing-24fastgo .fg-modal__card {
+  width: min(100%, 560px);
+  padding: clamp(1.25rem, 4vw, 2rem);
+  background: var(--fg-paper);
+  color: var(--fg-ink);
+  border-radius: 0 0 0 var(--fg-curve-md);
+  animation: fg-modal-rise var(--fg-dur-enter) var(--fg-ease-go);
+}
+
+@keyframes fg-modal-fade { from { opacity: 0; } }
+@keyframes fg-modal-rise { from { opacity: 0; transform: translateY(16px); } }
+
+.landing-24fastgo .fg-modal__head {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) var(--fg-touch);
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.landing-24fastgo .fg-modal__mark { width: 36px; height: auto; }
+
+.landing-24fastgo .fg-modal__close {
+  display: grid;
+  place-items: center;
+  width: var(--fg-touch);
+  height: var(--fg-touch);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-ink);
+  cursor: pointer;
+}
+
+.landing-24fastgo .fg-modal__close:focus-visible { outline: 2px solid var(--fg-navy); }
+
+.landing-24fastgo .fg-modal__intro { margin: 0 0 0.25rem; color: var(--fg-ink-muted); }
+
+.landing-24fastgo .fg-modal__done p { margin: 0 0 0.75rem; font-size: 1.08rem; }
+
+.landing-24fastgo .fg-modal__done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: 1.25rem;
+}
+
+.landing-24fastgo .fg-btn[disabled] { opacity: 0.7; cursor: progress; }

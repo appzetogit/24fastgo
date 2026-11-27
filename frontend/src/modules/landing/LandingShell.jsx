@@ -3,15 +3,14 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import BookingModal from './components/BookingModal';
-import Preloader from './components/Preloader';
-import useSmoothScroll from './hooks/useSmoothScroll';
+import Intro from './components/Intro';
 import { pathForTab, tabForPath } from './landingTabs';
 import { LandingContentProvider, useLanding } from './landingContentContext';
 import './landing.css';
 
 /**
- * Shell for the public marketing routes: chrome, intro curtain, smooth scroll
- * and the booking modal.
+ * Shell for the public marketing routes: chrome, the first-visit intro and the
+ * booking modal.
  *
  * The landing pages were written as a standalone app driven by an `activeTab`
  * state. Rather than rewrite every page, the shell keeps that contract and maps
@@ -29,8 +28,6 @@ function LandingShellBody() {
   const { pathname } = useLocation();
   const [bookingOpen, setBookingOpen] = useState(false);
   const [selectedVehicle, setSelectedVehicle] = useState(null);
-
-  useSmoothScroll();
 
   // index.html disables pinch-zoom (`user-scalable=no`) for the taxi app's map
   // screens. A marketing site must let people zoom (WCAG 1.4.4), so the landing
@@ -66,9 +63,7 @@ function LandingShellBody() {
     <div className="landing-24fastgo">
       {/* Covers content that has already rendered, and lifts on its own hard
           timeout, so it can never block the site. */}
-      <Preloader />
-
-      <div className="scroll-progress" aria-hidden="true" />
+      <Intro />
 
       <Navbar
         activeTab={activeTab}
