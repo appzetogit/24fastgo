@@ -65,6 +65,7 @@ import {
   getServiceCenterStaffBiometrics,
   getServiceCenterStaffMembers,
   getServiceCenterVehicles,
+  updateServiceCenterStore,
   listOwnerBusServices,
   getOwnerPoolingVehicles,
   saveDriverFcmToken,
@@ -577,6 +578,11 @@ driverRouter.delete(
   "/service-center/vehicles/:vehicleId",
   authenticate(["service_center"]),
   asyncHandler(deleteServiceCenterVehicle),
+);
+driverRouter.patch(
+  "/service-center/store",
+  authenticate(["service_center"]),
+  asyncHandler(updateServiceCenterStore),
 );
 driverRouter.get("/service-locations", asyncHandler(getServiceLocations));
 driverRouter.get(

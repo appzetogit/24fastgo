@@ -4461,6 +4461,59 @@ export const getMyWallet = async (req, res) => {
   });
 };
 
+export const updateServiceCenterStore = async (req, res) => {
+  const center = await resolveAuthenticatedServiceCenter(req);
+  if (!center) {
+    throw new ApiError(403, "Service center access required");
+  }
+
+  const body = req.body || {};
+  const updates = {};
+
+  if (body.name !== undefined) {
+    const name = String(body.name || "").trim();
+    if (!name) throw new ApiError(400, "Service center name is required");
+    updates.name = name;
+  }
+
+  if (body.address !== undefined) {
+    const address = String(body.address || "").trim();
+    if (!address) throw new ApiError(400, "Service center address is required");
+    updates.address = address;
+  }
+
+  if (body.latitude !== undefined || body.longitude !== undefined) {
+    const latitude = Number(body.latitude);
+    const longitude = Number(body.longitude);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
+      throw new ApiError(400, "Invalid store location coordinates");
+    }
+    const coordinates = [longitude, latitude];
+    const zone = await findZoneByPickup(coordinates);
+    if (!zone?._id) {
+      throw new ApiError(400, "No service zone is configured for the selected location");
+    }
+    updates.latitude = latitude;
+    updates.longitude = longitude;
+    updates.location = toPoint(coordinates, "location");
+    updates.zone_id = zone._id;
+  }
+
+  if (!Object.keys(updates).length) {
+    throw new ApiError(400, "Nothing to update");
+  }
+
+  const updated = await ServiceStore.findByIdAndUpdate(center._id, { $set: updates }, { new: true })
+    .populate("zone_id", "name")
+    .populate("service_location_id", "name service_location_name country")
+    .lean();
+
+  res.json({
+    success: true,
+    data: serializeServiceCenterProfile(updated),
+  });
+};
+
 export const getServiceCenterVehicles = async (req, res) => {
   const access = await resolveAuthenticatedServiceCenterAccess(req);
   const center = access?.center;

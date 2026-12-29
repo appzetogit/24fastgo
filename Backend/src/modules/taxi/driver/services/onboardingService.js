@@ -886,11 +886,21 @@ export const saveDriverRoleDetails = async ({ registrationId, phone, roleDetails
       throw new ApiError(404, 'Service location not found');
     }
 
+    const pinLat = Number(roleDetails.latitude);
+    const pinLng = Number(roleDetails.longitude);
+    const hasPin =
+      roleDetails.latitude !== undefined && roleDetails.latitude !== null && roleDetails.latitude !== '' &&
+      roleDetails.longitude !== undefined && roleDetails.longitude !== null && roleDetails.longitude !== '';
+    if (hasPin && (!Number.isFinite(pinLat) || !Number.isFinite(pinLng) || Math.abs(pinLat) > 90 || Math.abs(pinLng) > 180)) {
+      throw new ApiError(400, 'Invalid store location coordinates');
+    }
+
     session.roleDetails = {
       centerName,
       address,
       serviceLocationId,
       serviceLocationName: serviceLocation.service_location_name || serviceLocation.name || '',
+      ...(hasPin ? { latitude: pinLat, longitude: pinLng } : {}),
     };
   }
 
@@ -1329,7 +1339,12 @@ export const completeDriverOnboarding = async ({ registrationId, phone, document
         throw new ApiError(404, 'Service location not found');
       }
 
-      const coordinates = getValidatedServiceLocationCoordinates(serviceLocation);
+      const pinLat = Number(session.roleDetails?.latitude);
+      const pinLng = Number(session.roleDetails?.longitude);
+      const coordinates =
+        Number.isFinite(pinLat) && Number.isFinite(pinLng) && session.roleDetails?.latitude != null
+          ? [pinLng, pinLat]
+          : getValidatedServiceLocationCoordinates(serviceLocation);
       if (!coordinates) {
         throw new ApiError(400, 'Service location coordinates are not configured');
       }
