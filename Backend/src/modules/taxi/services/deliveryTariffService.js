@@ -1,4 +1,5 @@
 import { SetPrice } from '../admin/models/SetPrice.js';
+import { applyPriceHikeToDeliveryTariff, getActivePriceHikeMultiplier } from './priceHikeService.js';
 
 /**
  * The delivery tariff that applies to one vehicle in one zone.
@@ -71,12 +72,12 @@ export const vehicleDeliveryTariff = (vehicle = {}) => {
   };
 };
 
-/**
- * The tariff for [vehicle] in [zone], or the vehicle's own when the zone has
- * none. [vehicle] is a lean Vehicle carrying `delivery_distance_pricing` and
- * `service_tax`; [zone] may be null for a trip outside every polygon.
- */
-export const resolveDeliveryTariff = async ({ vehicle, zone = null } = {}) => {
+/// The tariff before any price hike.
+///
+/// The tariff for [vehicle] in [zone], or the vehicle's own when the zone has
+/// none. [vehicle] is a lean Vehicle carrying `delivery_distance_pricing` and
+/// `service_tax`; [zone] may be null for a trip outside every polygon.
+const resolveBaseDeliveryTariff = async ({ vehicle, zone = null } = {}) => {
   const fallback = vehicleDeliveryTariff(vehicle);
   const zoneId = toId(zone?._id);
   const serviceLocationId = toId(zone?.service_location_id);
@@ -112,4 +113,17 @@ export const resolveDeliveryTariff = async ({ vehicle, zone = null } = {}) => {
   }
 
   return fromSetPrice(best, zoneId && toId(best.zone_id) === zoneId ? 'zone' : 'service_location');
+};
+
+/**
+ * The tariff a parcel is quoted and booked at right now, with any active price
+ * hike in it. Both the quote and the booking call this, so they always agree.
+ */
+export const resolveDeliveryTariff = async (args) => {
+  const [tariff, multiplier] = await Promise.all([
+    resolveBaseDeliveryTariff(args),
+    getActivePriceHikeMultiplier(),
+  ]);
+
+  return applyPriceHikeToDeliveryTariff(tariff, multiplier);
 };

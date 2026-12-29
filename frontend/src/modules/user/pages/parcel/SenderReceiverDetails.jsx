@@ -1039,6 +1039,7 @@ const SenderReceiverDetails = () => {
   const [zones, setZones] = useState([]);
   const [zonePaths, setZonePaths] = useState([]);
   const [serviceStores, setServiceStores] = useState([]);
+  const [serverQuote, setServerQuote] = useState({ key: '', fare: null });
   const [routeEstimate, setRouteEstimate] = useState({ distanceKm: 0, durationMinutes: 0, source: 'air' });
   const autoPickupRequestedRef = useRef(false);
   const livePickupHydratedRef = useRef(false);
@@ -1303,9 +1304,71 @@ const SenderReceiverDetails = () => {
     };
   }, [dropCoords, estimatedDistanceKm, isGoogleMapsLoaded, pickupCoords]);
 
+  // The server prices the booking, from the pickup zone's tariff and any active
+  // price hike, so its quote is the fare to show. The local estimate is only
+  // for when no quote can be had, such as before signing in.
+  const quoteVehicleId = getVehicleId(primarySelectedVehicle);
+  const quoteCategory = parcelState.parcelType || 'Parcel';
+  const quoteKey = quoteVehicleId && drop.trim()
+    && Array.isArray(pickupCoords) && pickupCoords.length === 2
+    && Array.isArray(dropCoords) && dropCoords.length === 2
+    ? `${quoteVehicleId}|${quoteCategory}|${pickupCoords.join(',')}|${dropCoords.join(',')}`
+    : '';
+
+  useEffect(() => {
+    if (!quoteKey) {
+      return undefined;
+    }
+
+    let active = true;
+    api.post('/deliveries/quote', {
+      vehicleTypeId: quoteVehicleId,
+      pickup: pickupCoords,
+      drop: dropCoords,
+      parcel: { category: quoteCategory },
+    })
+      .then((response) => {
+        const quote = response?.data || response;
+        if (active) {
+          setServerQuote({ key: quoteKey, fare: Number(quote?.total) > 0 ? quote : null });
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setServerQuote({ key: quoteKey, fare: null });
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+    // quoteKey is built from every value the request uses.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quoteKey]);
+
+  const isQuotePending = Boolean(quoteKey) && serverQuote.key !== quoteKey;
+  const activeQuote = quoteKey && serverQuote.key === quoteKey ? serverQuote.fare : null;
+
   const estimatedFare = useMemo(() => {
-    if (!drop.trim()) {
+    if (!drop.trim() || isQuotePending) {
       return null;
+    }
+
+    if (activeQuote) {
+      const total = Number(activeQuote.total);
+      const baseDistance = Number(activeQuote.baseDistanceKm || 0);
+      return {
+        min: total,
+        max: total,
+        // Bookings are charged in whole rupees.
+        approx: Math.round(total),
+        dynamic: true,
+        minBaseDistance: baseDistance,
+        maxBaseDistance: baseDistance,
+        subtotal: Number(activeQuote.subtotal || 0),
+        serviceTaxPercentage: Number(activeQuote.serviceTaxPercentage || 0),
+        serviceTaxAmount: Number(activeQuote.serviceTaxAmount || 0),
+      };
     }
 
     const primaryFare = calculateVehicleFare(primarySelectedVehicle, effectiveDistanceKm);
@@ -1324,7 +1387,7 @@ const SenderReceiverDetails = () => {
       serviceTaxPercentage: Number(primaryFare.serviceTaxPercentage || 0),
       serviceTaxAmount: Number(primaryFare.serviceTaxAmount || 0),
     };
-  }, [drop, effectiveDistanceKm, primarySelectedVehicle]);
+  }, [activeQuote, drop, effectiveDistanceKm, isQuotePending, primarySelectedVehicle]);
 
   const validate = () => {
     const nextErrors = {};
@@ -1728,7 +1791,7 @@ const SenderReceiverDetails = () => {
         receiverName,
         receiverMobile,
         paymentMethod: 'Cash',
-        fare: estimatedFare?.approx ?? estimatedFare?.min ?? null,
+        fare: estimatedFare?.approx ?? estimatedFare?.min,
         estimatedFare,
         estimatedDistanceKm,
         deliveryScope: parcelState.deliveryScope || 'city',
@@ -2045,8 +2108,10 @@ const SenderReceiverDetails = () => {
               </p>
               <p className={`mt-1 text-[11px] font-bold ${isDark ? 'text-slate-450' : 'text-slate-600'}`}>
                 {estimatedFare
-                  ? `Based on ${routeEstimate.source === 'road' ? 'road' : 'approx'} travel of ${effectiveDistanceKm.toFixed(1)} km`
-                  : 'Enter drop location to view live fare'}
+                  ? `Based on ${(activeQuote ? activeQuote.distanceSource : routeEstimate.source) === 'road' ? 'road' : 'approx'} travel of ${(activeQuote ? Number(activeQuote.distanceKm || 0) : effectiveDistanceKm).toFixed(1)} km`
+                  : isQuotePending
+                    ? 'Getting the live fare...'
+                    : 'Enter drop location to view live fare'}
               </p>
               {estimatedFare ? (
                 <>

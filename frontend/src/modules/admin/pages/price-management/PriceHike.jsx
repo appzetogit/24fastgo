@@ -176,8 +176,9 @@ const PriceHike = () => {
 
       <p className="text-[11px] text-gray-500 mb-3">
         While a slot is active, every vehicle&apos;s base fare, per-km rate and per-minute rate are
-        multiplied. Distance and time allowances, taxes and commissions are not changed. Times are
-        local to the timezone shown on each slot.
+        multiplied for new ride, intercity and parcel bookings. Trips already booked keep their fare,
+        and rental, bus and pooling prices are not affected. Distance and time allowances, waiting
+        charges, and tax and commission rates are not changed. Slot times are India time.
       </p>
 
       {hikes.length === 0 ? (

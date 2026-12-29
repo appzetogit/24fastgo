@@ -357,6 +357,7 @@ export const getDeliveryQuote = async ({ vehicleTypeId, pickup, drop, parcel }) 
     // Which tariff and which distance priced this, and where. The app ignores
     // them; they are what make a wrong price diagnosable.
     tariffSource: tariff.source,
+    priceHikeMultiplier: tariff.priceHikeMultiplier || 1,
     distanceSource: distance.source,
     zoneName: pricingZone?.name || null,
   };

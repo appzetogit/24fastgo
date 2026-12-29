@@ -109,6 +109,23 @@ export const getActivePriceHikeMultiplier = async () => {
 
 const roundMoney = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 
+/**
+ * Returns a copy of a delivery tariff (see deliveryTariffService) with its fare
+ * rates scaled. Waiting is left alone, as it is for rides.
+ */
+export const applyPriceHikeToDeliveryTariff = (tariff, multiplier) => {
+  if (!tariff || !(multiplier > 1)) {
+    return tariff;
+  }
+
+  return {
+    ...tariff,
+    basePrice: roundMoney(tariff.basePrice * multiplier),
+    pricePerKm: roundMoney(tariff.pricePerKm * multiplier),
+    priceHikeMultiplier: multiplier,
+  };
+};
+
 /** Returns a copy of a serialized set-price row with fare fields scaled. */
 export const applyPriceHikeToSetPrice = (row, multiplier) => {
   if (!row || !(multiplier > 1)) {

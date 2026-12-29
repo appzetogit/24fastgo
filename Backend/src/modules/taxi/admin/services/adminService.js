@@ -7409,18 +7409,9 @@ export const listSetPrices = async (queryArgs = {}, currentAdmin = null) => {
   const from = total === 0 ? 0 : (safePage - 1) * safeLimit + 1;
   const to = total === 0 ? 0 : Math.min((safePage - 1) * safeLimit + pagedRows.length, total);
 
-  // The active hike is reported here but deliberately not applied.
-  //
-  // It used to be multiplied into these rows for every non-admin caller, on
-  // the reasoning that clients price the fare from them. But the fare a rider
-  // is actually charged comes from resolveSetPriceForRide, which never applied
-  // it — so the 2x hike configured in production doubled every quote in the
-  // app while the trip still billed at the base tariff. Quote and charge have
-  // to come from the same number, and the base tariff is the one that settles
-  // the bill.
-  //
-  // Wiring the hike into the fare path is what would make surge pricing real.
-  // Until that happens, applying it here only misquotes the rider.
+  // Reported, not applied: these are the rates the admin panel lists and edits,
+  // so they stay as entered. The rider endpoint (getSetPrices in
+  // userController) applies the multiplier to what the apps quote and book from.
   const hikeMultiplier = await getActivePriceHikeMultiplier();
 
   return {

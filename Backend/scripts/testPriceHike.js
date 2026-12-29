@@ -3,7 +3,11 @@
  * Usage: node scripts/testPriceHike.js
  */
 import assert from 'node:assert/strict';
-import { applyPriceHikeToSetPrice, isHikeActiveAt } from '../src/modules/taxi/services/priceHikeService.js';
+import {
+  applyPriceHikeToDeliveryTariff,
+  applyPriceHikeToSetPrice,
+  isHikeActiveAt,
+} from '../src/modules/taxi/services/priceHikeService.js';
 
 const at = (day, hhmm) => {
   const [h, m] = hhmm.split(':').map(Number);
@@ -62,5 +66,15 @@ assert.equal(applyPriceHikeToSetPrice(row, 1).price_hike_multiplier, undefined);
 
 // Rounding stays at paise, not floating point noise.
 assert.equal(applyPriceHikeToSetPrice({ base_price: 33.33 }, 1.2).base_price, 40);
+
+// Parcel tariffs scale the same way, and waiting stays as configured.
+const tariff = { basePrice: 50, baseDistanceKm: 2, pricePerKm: 10, serviceTaxPercentage: 5, waitingChargePerMinute: 3 };
+assert.deepEqual(applyPriceHikeToDeliveryTariff(tariff, 1.5), {
+  ...tariff,
+  basePrice: 75,
+  pricePerKm: 15,
+  priceHikeMultiplier: 1.5,
+});
+assert.equal(applyPriceHikeToDeliveryTariff(tariff, 1), tariff);
 
 console.log('price hike self-check: all assertions passed');

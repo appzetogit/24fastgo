@@ -35,6 +35,7 @@ import { sendPushNotificationToEntities } from '../../services/pushNotificationS
 import { buildRentalTrackingSnapshot, updateUserRentalTracking } from '../../services/rentalTrackingService.js';
 import { listDriverServiceLocations } from '../../driver/services/serviceLocationService.js';
 import { listServiceStores, listSetPrices, listZones } from '../../admin/services/adminService.js';
+import { applyPriceHikeToSetPrice, getActivePriceHikeMultiplier } from '../../services/priceHikeService.js';
 import { findZoneByPickup } from '../../services/matchingService.js';
 import { resolveRouteCached } from '../../services/routeService.js';
 import {
@@ -915,7 +916,10 @@ export const getIntercityPackageCatalog = async (_req, res) => {
     .sort({ package_destination: 1, createdAt: -1 })
     .lean();
 
-  const results = items.map((item) => {
+  const hikeMultiplier = await getActivePriceHikeMultiplier();
+
+  const results = items.map((row) => {
+    const item = applyPriceHikeToSetPrice(row, hikeMultiplier);
     const serviceLocation = item.service_location_id || {};
     const packageType = item.package_type_id || {};
 
@@ -4483,6 +4487,11 @@ const pickTariffPerVehicle = (rows, zoneId, serviceLocationId, transportType) =>
 ///     last price the whole country - a Bangalore rider was quoted Indore's
 ///     tariff and then charged Bangalore's.
 ///
+/// Any active price hike is already in these rates. A ride is booked at the fare
+/// the app works out from them, so this is what makes a hike reach the bill.
+/// Apps must not multiply by `price_hike_multiplier` again: it is there only to
+/// label the fare.
+///
 /// Pass the pickup as `lat`/`lng` (or a `zone_id` outright) to get the tariffs
 /// that trip will actually be billed at. Callers that send neither still get
 /// the full unscoped list, so older app builds keep working.
@@ -4531,7 +4540,11 @@ export const getSetPrices = asyncHandler(async (req, res) => {
       const nextPage = await listSetPrices({ ...query, page, limit: 100 }, null);
       allRows = allRows.concat(nextPage.results || []);
     }
-    res.status(200).json({ success: true, ...firstPage, results: allRows });
+    res.status(200).json({
+      success: true,
+      ...firstPage,
+      results: allRows.map((row) => applyPriceHikeToSetPrice(row, firstPage.price_hike_multiplier)),
+    });
     return;
   }
 
@@ -4552,7 +4565,8 @@ export const getSetPrices = asyncHandler(async (req, res) => {
     ? String(zone.service_location_id._id || zone.service_location_id)
     : null;
 
-  const results = pickTariffPerVehicle(data.results, zoneId, serviceLocationId, transportType);
+  const results = pickTariffPerVehicle(data.results, zoneId, serviceLocationId, transportType)
+    .map((row) => applyPriceHikeToSetPrice(row, data.price_hike_multiplier));
 
   res.status(200).json({
     success: true,
