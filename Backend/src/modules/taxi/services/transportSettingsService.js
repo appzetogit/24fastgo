@@ -1,5 +1,6 @@
 import { createDefaultBusinessSettings } from '../admin/data/defaultBusinessSettings.js';
 import { AdminBusinessSetting } from '../admin/models/AdminBusinessSetting.js';
+import { ApiError } from '../../../utils/ApiError.js';
 import { getOrLoadCachedValue } from '../../../utils/cache.js';
 
 const defaultTransportRideSettings = createDefaultBusinessSettings().transport_ride || {};
@@ -29,6 +30,16 @@ export const getTransportRideSettings = async () => {
       },
     },
   );
+};
+
+/// Blocks a non-admin booking or cancellation while the admin has made bus
+/// bookings admin-only. Payment verification must not call this: a customer who
+/// was already paying when the setting changed has to get their ticket.
+export const ensureBusBookingOpenToNonAdmins = async () => {
+  const settings = await getTransportRideSettings();
+  if (String(settings.bus_booking_admin_only || '0') === '1') {
+    throw new ApiError(403, 'Bus bookings and cancellations are handled by the admin team. Please contact support.');
+  }
 };
 
 export const getDriverSubscriptionSettings = async () => {

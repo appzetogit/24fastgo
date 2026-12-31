@@ -23,6 +23,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { clearDriverAuthState, getCurrentDriver } from '../services/registrationService';
+import { useSettings } from '../../../shared/context/SettingsContext';
 import BusDriverBottomNav from '../components/BusDriverBottomNav';
 import {
   createBusDriverReservation,
@@ -237,6 +238,8 @@ const StatCard = ({ label, value, tone = 'light', Icon }) => (
 );
 
 const BusDriverHome = () => {
+  const { settings } = useSettings();
+  const adminOnly = settings.transportRide?.bus_booking_admin_only === '1';
   const navigate = useNavigate();
   const calendarPopoverRef = useRef(null);
   const runDetailsPopoverRef = useRef(null);
@@ -1244,15 +1247,15 @@ const BusDriverHome = () => {
 
         <button
           type="button"
-          disabled={submitting || !selectedSeats.length}
+          disabled={adminOnly || submitting || !selectedSeats.length}
           onClick={handleReserve}
           className={`mt-4 flex h-12 w-full items-center justify-center rounded-2xl text-sm font-black transition ${
-            submitting || !selectedSeats.length
+            adminOnly || submitting || !selectedSeats.length
               ? 'bg-slate-200 text-slate-500'
               : 'bg-slate-950 text-white shadow-lg'
           }`}
         >
-          {submitting ? 'Reserving Seats...' : 'Reserve Seats'}
+          {adminOnly ? 'Booking by admin only' : submitting ? 'Reserving Seats...' : 'Reserve Seats'}
         </button>
       </section>
     </div>
@@ -1618,15 +1621,15 @@ const BusDriverHome = () => {
 
                   <button
                     type="button"
-                    disabled={submitting || !selectedSeats.length}
+                    disabled={adminOnly || submitting || !selectedSeats.length}
                     onClick={handleReserve}
                     className={`mt-4 flex h-12 w-full items-center justify-center rounded-2xl text-sm font-black transition ${
-                      submitting || !selectedSeats.length
+                      adminOnly || submitting || !selectedSeats.length
                         ? 'bg-slate-200 text-slate-500'
                         : 'bg-slate-950 text-white shadow-lg'
                     }`}
                   >
-                    {submitting ? 'Reserving Seats...' : 'Reserve Selected Seats'}
+                    {adminOnly ? 'Booking by admin only' : submitting ? 'Reserving Seats...' : 'Reserve Selected Seats'}
                   </button>
                 </section>
               </div>

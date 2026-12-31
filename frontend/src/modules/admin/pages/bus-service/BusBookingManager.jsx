@@ -382,15 +382,19 @@ const BusBookingManager = () => {
   };
 
   const handleUnbookSeat = async (bookingId, seatId) => {
+    if (!window.confirm(
+      'Release this seat? If it was paid for online, any refund due under the bus cancellation rules is sent to the customer now.',
+    )) return;
+
     setActionLoading(true);
     try {
-      await adminService.cancelAdminBusBookingSeats(bookingId, {
+      const response = await adminService.cancelAdminBusBookingSeats(bookingId, {
         seatIds: seatId ? [seatId] : [],
         adminNote: 'Seat released by admin panel',
       });
       await refreshAll();
       setActiveSeat(null);
-      toast.success(seatId ? 'Seat unbooked successfully' : 'Booking cancelled successfully');
+      toast.success(response?.message || response?.data?.message || 'Seat unbooked successfully');
     } catch (error) {
       toast.error(error?.response?.data?.message || error?.message || 'Failed to unbook seat');
     } finally {

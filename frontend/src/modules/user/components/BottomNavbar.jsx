@@ -25,7 +25,8 @@ const BottomNavbar = () => {
   const { settings, modules, loading, hasBootstrapSettings } = useSettings();
   const { theme } = useUserTheme();
   const isDark = theme === 'dark';
-  const showBusService = isEnabledFlag(settings.transportRide?.enable_bus_service);
+  const showBusService = isEnabledFlag(settings.transportRide?.enable_bus_service)
+    && !isEnabledFlag(settings.transportRide?.bus_booking_admin_only);
   const busModule = (modules || []).find(m => m.service_type === 'bus' || m.name.toLowerCase() === 'bus');
   const dynamicBusIcon = busModule?.mobile_menu_icon ? normalizeAssetUrl(busModule.mobile_menu_icon) : busIcon;
   const showNavSkeleton = loading && !hasBootstrapSettings;

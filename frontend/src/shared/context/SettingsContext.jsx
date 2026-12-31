@@ -34,6 +34,7 @@ const DEFAULT_SETTINGS_CONTEXT = {
     },
     transportRide: {
       enable_bus_service: '0',
+      bus_booking_admin_only: '0',
     },
     bidRide: {
       bidding_low_percentage: '10',
@@ -81,6 +82,7 @@ const normalizeBooleanSetting = (value, fallback = '0') => {
 const normalizeTransportRideSettings = (settings = {}) => ({
   ...settings,
   enable_bus_service: normalizeBooleanSetting(settings?.enable_bus_service, '0'),
+  bus_booking_admin_only: normalizeBooleanSetting(settings?.bus_booking_admin_only, '0'),
 });
 
 const normalizeHexColor = (value, fallback = '') => {

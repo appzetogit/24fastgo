@@ -14,7 +14,7 @@ import { comparePassword, hashPassword, signAccessToken } from '../services/auth
 import { env } from '../../../../config/env.js';
 import { uploadDataUrl } from '../../../../utils/fileUpload.js';
 import { resolveConfiguredGatewayCredentials } from '../../services/paymentGatewayService.js';
-import { getTransportRideSettings } from '../../services/transportSettingsService.js';
+import { ensureBusBookingOpenToNonAdmins, getTransportRideSettings } from '../../services/transportSettingsService.js';
 import {
   consumeUserSignupSession,
   requireVerifiedUserSignupSession,
@@ -3357,6 +3357,7 @@ export const getBusSeatLayout = async (req, res) => {
 
 export const createBusBookingOrder = async (req, res) => {
   await ensureBusServiceEnabled();
+  await ensureBusBookingOpenToNonAdmins();
   await cleanupExpiredBusSeatHolds();
 
   const userId = req.auth?.sub;
@@ -3716,6 +3717,7 @@ export const submitMyBusBookingReview = async (req, res) => {
 
 export const cancelMyBusBooking = async (req, res) => {
   await ensureBusServiceEnabled();
+  await ensureBusBookingOpenToNonAdmins();
   await cleanupExpiredBusSeatHolds();
 
   const bookingId = String(req.params?.id || '').trim();

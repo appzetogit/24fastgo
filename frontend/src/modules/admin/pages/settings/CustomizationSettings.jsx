@@ -16,6 +16,7 @@ const CustomizationSettings = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [busServiceEnabled, setBusServiceEnabled] = useState(false);
+  const [adminOnlyBooking, setAdminOnlyBooking] = useState(false);
 
   useEffect(() => {
     const fetchBusSettings = async () => {
@@ -24,6 +25,7 @@ const CustomizationSettings = () => {
         const response = await api.get('/admin/general-settings/transport-ride');
         const enabled = response.data?.settings?.enable_bus_service;
         setBusServiceEnabled(enabled === '1' || enabled === 1 || enabled === true);
+        setAdminOnlyBooking(String(response.data?.settings?.bus_booking_admin_only || '0') === '1');
       } catch (error) {
         console.error('Failed to load bus service settings:', error);
         toast.error('Failed to load bus service setting');
@@ -41,6 +43,7 @@ const CustomizationSettings = () => {
       await api.patch('/admin/general-settings/transport-ride', {
         settings: {
           enable_bus_service: busServiceEnabled ? '1' : '0',
+          bus_booking_admin_only: adminOnlyBooking ? '1' : '0',
         },
       });
       toast.success('Bus service setting updated successfully');
@@ -86,7 +89,7 @@ const CustomizationSettings = () => {
                 <div>
                   <h4 className="text-sm font-semibold text-gray-900">Bus Service</h4>
                   <p className="mt-1 text-sm text-gray-500">
-                    This toggle is currently UI-only. Use the bus service module to manage routes and related setup.
+                    Turns the bus service on for customers. Keep it on so they can see their tickets, even when only admin can book.
                   </p>
                   
                   <button
@@ -110,6 +113,31 @@ const CustomizationSettings = () => {
                 <div
                   className={`w-4 h-4 bg-white rounded-full absolute top-1 shadow-sm transition-all duration-300 ${
                     busServiceEnabled ? 'left-7' : 'left-1'
+                  }`}
+                />
+              </button>
+            </div>
+
+            <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50/50 p-6 flex items-start justify-between gap-6">
+              <div>
+                <h4 className="text-sm font-semibold text-gray-900">Admin-only bus booking</h4>
+                <p className="mt-1 text-sm text-gray-500">
+                  When on, seats can be booked and cancelled only from this admin panel. Customers, bus drivers and
+                  owners can still view bookings.
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Admin-only bus booking"
+                aria-pressed={adminOnlyBooking}
+                onClick={() => setAdminOnlyBooking((prev) => !prev)}
+                className={`w-12 h-6 rounded-full relative transition-colors duration-300 shrink-0 focus:outline-none ${
+                  adminOnlyBooking ? 'bg-yellow-400' : 'bg-gray-300'
+                }`}
+              >
+                <div
+                  className={`w-4 h-4 bg-white rounded-full absolute top-1 shadow-sm transition-all duration-300 ${
+                    adminOnlyBooking ? 'left-7' : 'left-1'
                   }`}
                 />
               </button>

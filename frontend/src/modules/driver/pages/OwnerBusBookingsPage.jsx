@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Bus, CalendarDays, ChevronLeft, IndianRupee, Search, Ticket, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
+import { useSettings } from '../../../shared/context/SettingsContext';
 import DriverBottomNav from '../../shared/components/DriverBottomNav';
 import {
   cancelOwnerBusBookingSeats,
@@ -65,6 +66,8 @@ const buildCalendarCells = (month, dayLookup) => {
 };
 
 const OwnerBusBookingsPage = () => {
+  const { settings } = useSettings();
+  const adminOnly = settings.transportRide?.bus_booking_admin_only === '1';
   const navigate = useNavigate();
   const [filters, setFilters] = useState({
     busServiceId: '',
@@ -445,7 +448,9 @@ const OwnerBusBookingsPage = () => {
                         Seats booked: {booking.seatSummary?.active || 0} active / {booking.seatSummary?.total || 0} total
                       </p>
                       <p className="mt-1 text-[11px] font-semibold text-slate-500">
-                        Refund follows bus cancellation rules. Cancel all seats or seat-by-seat.
+                        {adminOnly
+                          ? 'Only the admin team can cancel bookings right now.'
+                          : 'Refund follows bus cancellation rules. Cancel all seats or seat-by-seat.'}
                       </p>
 
                       {(booking.activeSeats || []).length > 0 ? (
@@ -454,7 +459,7 @@ const OwnerBusBookingsPage = () => {
                             <button
                               key={`${booking.id}-${seat.seatId}`}
                               type="button"
-                              disabled={Boolean(actionLoading)}
+                              disabled={adminOnly || Boolean(actionLoading)}
                               onClick={() => handleCancelSeats(booking.id, [seat.seatId])}
                               className="rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-[10px] font-black uppercase tracking-wide text-rose-700 transition hover:bg-rose-100 disabled:opacity-60"
                             >
@@ -466,7 +471,7 @@ const OwnerBusBookingsPage = () => {
 
                       <button
                         type="button"
-                        disabled={Boolean(actionLoading) || (booking.activeSeats || []).length === 0}
+                        disabled={adminOnly || Boolean(actionLoading) || (booking.activeSeats || []).length === 0}
                         onClick={() => handleCancelSeats(booking.id)}
                         className="mt-4 w-full rounded-2xl bg-slate-900 px-4 py-3 text-sm font-black text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
                       >

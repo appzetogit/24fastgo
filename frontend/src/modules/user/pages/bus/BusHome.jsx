@@ -103,7 +103,11 @@ const BusHome = () => {
   const location = useLocation();
   const { settings } = useSettings();
   const routePrefix = useMemo(() => getRoutePrefix(location.pathname), [location.pathname]);
-  const busEnabled = isEnabledFlag(settings.transportRide?.enable_bus_service);
+  const adminOnly = isEnabledFlag(settings.transportRide?.bus_booking_admin_only);
+  const busEnabled = isEnabledFlag(settings.transportRide?.enable_bus_service) && !adminOnly;
+  const closedMessage = adminOnly
+    ? 'Bus tickets are booked by our team. Please contact support to book.'
+    : 'Bus service is currently disabled.';
 
   const [fromCity, setFromCity] = useState('');
   const [toCity, setToCity] = useState('');
@@ -234,7 +238,7 @@ const BusHome = () => {
     const destination = toCity.trim();
 
     if (!busEnabled) {
-      setError('Bus service is disabled right now.');
+      setError(closedMessage);
       return;
     }
 
@@ -484,7 +488,7 @@ const BusHome = () => {
 
             {!busEnabled && (
               <div className="rounded-2xl bg-amber-50 border border-amber-100 px-4 py-3 text-xs font-bold text-amber-700">
-                Bus service is currently disabled.
+                {closedMessage}
               </div>
             )}
 

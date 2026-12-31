@@ -9,6 +9,11 @@ import { BusService } from '../models/BusService.js';
 import { BusSeatHold } from '../../user/models/BusSeatHold.js';
 import { getPublicActivePaymentGateway } from '../../services/paymentGatewayService.js';
 import { getOrLoadCachedValue, invalidateCachedPrefix, invalidateCachedValue } from '../../../../utils/cache.js';
+import {
+  buildOwnerBusPartialCancellationQuote,
+  ownerRazorpayRequest,
+  resolveOwnerRazorpayCredentials,
+} from '../../driver/controllers/driverController.js';
 import { getMailConfigStatus, sendEmail } from '../../services/mailService.js';
 // Used ~40 times below but never imported: those paths threw ReferenceError
 // instead of the intended 4xx.
@@ -32,6 +37,8 @@ const invalidatePublicConfigCaches = async () => {
     invalidateCachedPrefix(APP_MODULES_CACHE_PREFIX),
     invalidateCachedPrefix(GENERAL_SETTINGS_CACHE_PREFIX),
     invalidateCachedValue(APP_BOOTSTRAP_CACHE_KEY),
+    // Read by the server on every bus booking, so a switch applies at once.
+    invalidateCachedValue('cache:settings:transport_ride'),
   ]);
 };
 
@@ -1288,18 +1295,63 @@ export const cancelAdminBusBookingSeats = asyncHandler(async (req, res) => {
     throw new ApiError(409, 'Some selected seats are already cancelled or not part of this booking');
   }
 
+  // Seats paid for online are refunded by the bus's own cancellation rules, as
+  // when an owner cancels. Manual bookings were collected outside the app, so
+  // there is nothing to send back. Unlike the owner, admin can still release a
+  // seat after departure; that just carries no refund.
+  const paymentId = toCleanString(booking.payment?.paymentId);
+  let quote = null;
+  let refundPayload = null;
+  if (paymentId) {
+    const busService = await BusService.findById(booking.busServiceId).lean();
+    if (!busService) {
+      throw new ApiError(409, 'Bus service not found, so the refund for this online payment cannot be worked out');
+    }
+    quote = buildOwnerBusPartialCancellationQuote({
+      booking,
+      busService,
+      seatIds: seatsToCancel.map((item) => item.seatId),
+    });
+    if (quote.allowed && quote.refundAmount > 0) {
+      const { keyId, keySecret } = await resolveOwnerRazorpayCredentials();
+      refundPayload = await ownerRazorpayRequest({
+        method: 'POST',
+        path: `/payments/${paymentId}/refund`,
+        body: {
+          amount: Math.round(quote.refundAmount * 100),
+          notes: {
+            bookingId: String(booking._id),
+            bookingCode: booking.bookingCode || '',
+            cancelledSeats: seatsToCancel.map((item) => item.seatLabel || item.seatId).join(', '),
+          },
+        },
+        keyId,
+        keySecret,
+      });
+    }
+  }
+  const refundAmount = refundPayload ? quote.refundAmount : 0;
+  const chargeAmount = quote?.chargeAmount || 0;
+  // The last seat takes the rounding remainder so the seats add up to the total.
+  const seatShare = (total, index) => {
+    const share = Math.round((total / seatsToCancel.length) * 100) / 100;
+    return index === seatsToCancel.length - 1
+      ? Math.max(0, Math.round((total - share * (seatsToCancel.length - 1)) * 100) / 100)
+      : share;
+  };
+
   const cancelledAt = new Date();
   booking.cancelledSeats = [
     ...cancelledSeats,
-    ...seatsToCancel.map((item) => ({
+    ...seatsToCancel.map((item, index) => ({
       seatId: item.seatId,
       seatLabel: item.seatLabel,
       cancelledAt,
-      refundAmount: 0,
-      chargeAmount: 0,
-      refundStatus: 'admin_cancelled',
-      refundId: '',
-      refundProcessedAt: cancelledAt,
+      refundAmount: seatShare(refundAmount, index),
+      chargeAmount: seatShare(chargeAmount, index),
+      refundStatus: refundPayload ? (refundPayload.status || 'processed') : 'admin_cancelled',
+      refundId: refundPayload?.id || '',
+      refundProcessedAt: refundPayload?.created_at ? new Date(Number(refundPayload.created_at) * 1000) : cancelledAt,
       notes: adminNote,
     })),
   ];
@@ -1309,15 +1361,18 @@ export const cancelAdminBusBookingSeats = asyncHandler(async (req, res) => {
   booking.cancelledAt = remainingActiveSeatCount <= 0 ? cancelledAt : null;
   booking.cancellation = {
     allowed: remainingActiveSeatCount > 0,
-    appliedRuleId: '',
-    appliedRuleLabel: 'Admin seat release',
-    refundType: 'none',
-    refundValue: 0,
-    hoursBeforeDeparture: 0,
-    refundAmount: 0,
-    chargeAmount: 0,
+    appliedRuleId: quote?.appliedRuleId || '',
+    appliedRuleLabel: quote?.appliedRuleLabel || 'Admin seat release',
+    refundType: quote?.refundType || 'none',
+    refundValue: quote?.refundValue || 0,
+    hoursBeforeDeparture: quote?.hoursBeforeDeparture || 0,
+    refundAmount,
+    chargeAmount,
     notes: adminNote,
   };
+  if (refundPayload) {
+    booking.payment.status = remainingActiveSeatCount <= 0 ? 'refunded' : 'partially_refunded';
+  }
   if (!booking.notes?.includes(adminNote)) {
     booking.notes = [booking.notes, adminNote].filter(Boolean).join(' | ');
   }
@@ -1337,10 +1392,17 @@ export const cancelAdminBusBookingSeats = asyncHandler(async (req, res) => {
   res.status(200).json({
     success: true,
     data: serializeAdminBusBooking(hydratedBooking),
-    message:
+    message: `${
       remainingActiveSeatCount <= 0
-        ? 'Booking cancelled and seats released successfully'
-        : 'Selected seats unbooked successfully',
+        ? 'Booking cancelled and seats released'
+        : 'Selected seats unbooked'
+    }. ${
+      refundPayload
+        ? `Refund of ${booking.currency || 'INR'} ${refundAmount} started.`
+        : paymentId
+          ? `No refund sent: ${quote.reason || 'none is due under the cancellation rules'}.`
+          : 'No online payment to refund.'
+    }`,
   });
 });
 

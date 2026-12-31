@@ -65,6 +65,9 @@ export const createDefaultBusinessSettings = () => ({
   },
   transport_ride: {
     enable_bus_service: '0',
+    // '1' = only the admin panel can book or cancel bus seats. Customers, bus
+    // drivers and owners can still view bookings.
+    bus_booking_admin_only: '0',
     require_admin_approval_to_end_rental: '0',
     trip_dispatch_type: '1',
     maximum_time_for_accept_reject_bidding_ride: '60',

@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import userBusService from '../../services/busService';
+import { useSettings } from '../../../../shared/context/SettingsContext';
 
 const getRoutePrefix = (pathname = '') => (pathname.startsWith('/taxi/user') ? '/taxi/user' : '');
 
@@ -96,6 +97,8 @@ const BusBookingDetail = () => {
   const location = useLocation();
   const { id } = useParams();
   const routePrefix = useMemo(() => getRoutePrefix(location.pathname), [location.pathname]);
+  const { settings } = useSettings();
+  const adminOnly = settings.transportRide?.bus_booking_admin_only === '1';
   const [booking, setBooking] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -135,7 +138,7 @@ const BusBookingDetail = () => {
 
   const activeSeatIds = Array.isArray(booking?.activeSeatIds) ? booking.activeSeatIds : [];
   const activeSeatLabels = Array.isArray(booking?.activeSeatLabels) ? booking.activeSeatLabels : [];
-  const canCancel = Boolean(booking?.cancellation?.allowed) && booking?.status === 'confirmed' && activeSeatIds.length > 0;
+  const canCancel = !adminOnly && Boolean(booking?.cancellation?.allowed) && booking?.status === 'confirmed' && activeSeatIds.length > 0;
   const selectionQuote = computeSelectionQuote(booking, selectedSeatIds);
   const canRate = Boolean(booking?.review?.canRate);
 
@@ -345,6 +348,11 @@ const BusBookingDetail = () => {
                 <Ticket size={20} className="text-slate-900" />
                 <h2 className="text-lg font-black text-slate-900">Manage Seats</h2>
               </div>
+              {adminOnly && booking.status === 'confirmed' && (
+                <p className="mb-4 text-xs font-bold text-amber-700">
+                  To cancel this ticket, please contact support.
+                </p>
+              )}
 
               <div className="space-y-3">
                 {activeSeatIds.map((seatId, index) => (

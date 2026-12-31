@@ -58,6 +58,7 @@ import {
 import { verifyAccessToken } from "../../services/tokenService.js";
 import { clearDriverActiveRideIfStale } from "../../services/rideService.js";
 import { getWalletSettings } from "../../services/appSettingsService.js";
+import { ensureBusBookingOpenToNonAdmins } from "../../services/transportSettingsService.js";
 import { RIDE_LIVE_STATUS, RIDE_STATUS } from "../../constants/index.js";
 import {
   createRentalVehicleType,
@@ -823,7 +824,7 @@ const normalizeOwnerBusCancellationRules = (rules = []) =>
     }))
     .sort((a, b) => b.hoursBeforeDeparture - a.hoursBeforeDeparture);
 
-const buildOwnerBusPartialCancellationQuote = ({
+export const buildOwnerBusPartialCancellationQuote = ({
   booking,
   busService,
   seatIds = [],
@@ -924,11 +925,11 @@ const buildOwnerBusPartialCancellationQuote = ({
   };
 };
 
-const resolveOwnerRazorpayCredentials = async () => {
+export const resolveOwnerRazorpayCredentials = async () => {
   return resolveConfiguredGatewayCredentials("razor_pay");
 };
 
-const ownerRazorpayRequest = async ({ method, path, body, keyId, keySecret }) => {
+export const ownerRazorpayRequest = async ({ method, path, body, keyId, keySecret }) => {
   const credentials = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
   const response = await fetch(`https://api.razorpay.com/v1${path}`, {
     method,
@@ -5896,6 +5897,8 @@ export const listBusDriverBookings = async (req, res) => {
 };
 
 export const createBusDriverReservation = async (req, res) => {
+  await ensureBusBookingOpenToNonAdmins();
+
   const busDriver = await BusDriver.findById(req.auth.sub).lean();
 
   if (!busDriver) {
@@ -9356,6 +9359,8 @@ export const getOwnerBusBookingCalendar = async (req, res) => {
 };
 
 export const cancelOwnerBusBookingSeats = async (req, res) => {
+  await ensureBusBookingOpenToNonAdmins();
+
   const owner = await Owner.findById(req.auth.sub).lean();
 
   if (!owner) {
