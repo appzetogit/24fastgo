@@ -362,7 +362,7 @@ const ServiceStores = ({ mode: initialMode = 'list' }) => {
                   <div className="space-y-3">
                     {pendingStores.map((store) => (
                       <div key={store.id || store._id} className="rounded-[22px] border border-slate-200 bg-slate-50 p-4">
-                        <p className="text-sm font-black text-slate-900">{store.name}</p>
+                        <p className="text-sm font-black text-slate-900">{store.name}{store.rentalOwnerType === 'individual' ? <span className="ml-2 rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-orange-600">Individual</span> : null}</p>
                         <p className="mt-1 text-xs font-bold text-slate-500">{store.owner_name || 'Owner'} - {store.owner_phone || 'No phone'}</p>
                         <p className="mt-1 text-xs text-slate-500">{store.address || 'No address'}</p>
                         <div className="mt-3 flex gap-2">
@@ -405,7 +405,7 @@ const ServiceStores = ({ mode: initialMode = 'list' }) => {
                     <tbody className="divide-y divide-slate-50">
                       {filteredStores.map(s => (
                         <tr key={s._id || s.id} className="group hover:bg-slate-50/30">
-                          <td className="px-8 py-4 flex items-center gap-4"><div className="h-11 w-11 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-900 group-hover:bg-slate-900 group-hover:text-white transition-colors"><Building2 size={18} /></div><div><p className="text-[14px] font-bold text-slate-900">{s.name}</p><p className="text-[11px] text-slate-400 truncate max-w-[150px]">{s.address}</p></div></td>
+                          <td className="px-8 py-4 flex items-center gap-4"><div className="h-11 w-11 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-900 group-hover:bg-slate-900 group-hover:text-white transition-colors"><Building2 size={18} /></div><div><p className="text-[14px] font-bold text-slate-900">{s.name}{s.rentalOwnerType === 'individual' ? <span className="ml-2 rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-orange-600">Individual</span> : null}</p><p className="text-[11px] text-slate-400 truncate max-w-[150px]">{s.address}</p></div></td>
                           <td className="px-8 py-4 text-[13px] font-bold text-slate-700">{s.zone_id?.name || zones.find(z => String(z._id || z.id) === String(s.zone_id))?.name || '-'}</td>
                           <td className="px-8 py-4"><p className="text-[13px] font-bold text-slate-900">{s.owner_name}</p><p className="text-[11px] text-slate-400">{s.owner_phone}</p></td>
                           <td className="px-8 py-4"><div className="flex gap-4"><div className="flex items-center gap-1.5"><Users size={14} className="text-slate-300"/><span className="text-[13px] font-black">{s.staff?.length || 0}</span></div><div className="flex items-center gap-1.5"><Car size={14} className="text-slate-300"/><span className="text-[13px] font-black">{rentalVehicles.filter(v => v.serviceStoreIds?.includes(s._id || s.id)).length}</span></div></div></td>

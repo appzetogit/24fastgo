@@ -1970,6 +1970,7 @@ const serializeServiceStore = (store) => ({
   approve: store.approve !== false,
   rejectionReason: store.rejectionReason || '',
   signupSource: store.signupSource || 'admin',
+  rentalOwnerType: store.onboarding?.roleDetails?.rentalOwnerType === 'individual' ? 'individual' : 'store',
   onboarding: store.onboarding || null,
   status: store.status || (store.active === false ? 'inactive' : 'active'),
   active: store.active !== false,

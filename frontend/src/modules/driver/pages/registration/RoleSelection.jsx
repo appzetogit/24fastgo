@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Briefcase, Building2, BusFront, CarFront, ChevronRight, UserRound } from 'lucide-react';
+import { Briefcase, Building2, BusFront, CarFront, ChevronRight, KeyRound, UserRound } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -39,6 +39,13 @@ const ROLE_OPTIONS = [
     color: 'text-blue-500',
   },
   {
+    id: 'rent_my_vehicle',
+    label: 'Rent My Vehicle',
+    description: 'Give your own car or bike on rent. No shop needed.',
+    Icon: KeyRound,
+    color: 'text-orange-500',
+  },
+  {
     id: 'service_center',
     label: 'Service Center-Rental Vehicle',
     description: 'For rental inspection centers and store-level service accounts.',
@@ -54,6 +61,9 @@ const ROLE_OPTIONS = [
   },
 ];
 
+// An individual rental owner uses the service center account, without shop details.
+const INDIVIDUAL_RENTAL_OPTION = 'rent_my_vehicle';
+
 const unwrap = (response) => response?.data?.data || response?.data || response;
 
 const RoleSelection = () => {
@@ -65,6 +75,9 @@ const RoleSelection = () => {
   const registrationId = String(session.registrationId || '').trim();
   const [selectedRole, setSelectedRole] = useState(() => {
     const normalized = String(session.role || '').toLowerCase();
+    if (normalized === 'service_center' && session.rentalOwnerType === 'individual') {
+      return INDIVIDUAL_RENTAL_OPTION;
+    }
     if (['driver', 'owner', 'pooling_driver', 'bus_driver', 'service_center', 'service_center_staff'].includes(normalized)) {
       return normalized;
     }
@@ -110,15 +123,19 @@ const RoleSelection = () => {
         return;
       }
 
+      const isIndividualRental = selectedRole === INDIVIDUAL_RENTAL_OPTION;
+      const accountRole = isIndividualRental ? 'service_center' : selectedRole;
       const response = await saveDriverOnboardingRole({
         registrationId,
         phone,
-        role: selectedRole,
+        role: accountRole,
       });
       const payload = unwrap(response);
       const nextSession = saveDriverRegistrationSession({
         ...session,
-        role: selectedRole,
+        role: accountRole,
+        rentalOwnerType: isIndividualRental ? 'individual' : '',
+        roleSignupStep: null,
         roleConfirmed: payload?.session?.roleConfirmed ?? true,
         needsRoleSelection: false,
         status: payload?.session?.status || session.status || 'otp_verified',
@@ -185,6 +202,11 @@ const RoleSelection = () => {
                     {id === 'bus_driver' && (
                       <p className={`mt-3 text-xs font-black uppercase tracking-[0.16em] ${active ? 'text-blue-200' : 'text-blue-600'}`}>
                         Request bus assignment during signup
+                      </p>
+                    )}
+                    {id === INDIVIDUAL_RENTAL_OPTION && (
+                      <p className={`mt-3 text-xs font-black uppercase tracking-[0.16em] ${active ? 'text-orange-200' : 'text-orange-600'}`}>
+                        Add your vehicle and rent after approval
                       </p>
                     )}
                     {id === 'service_center' && (

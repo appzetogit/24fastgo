@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, BusFront, Building2, ChevronRight, Search, UserRound } from 'lucide-react';
+import { ArrowLeft, BusFront, Building2, ChevronRight, KeyRound, Search, UserRound } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -11,6 +11,8 @@ import {
   saveDriverOnboardingRoleDetails,
   saveDriverRegistrationSession,
 } from '../../services/registrationService';
+
+import PickupPointPicker from './PickupPointPicker';
 
 const unwrap = (response) => response?.data?.data || response?.data || response;
 
@@ -86,16 +88,48 @@ const ROLE_STEPS = {
   ],
 };
 
+const INDIVIDUAL_RENTAL_META = {
+  Icon: KeyRound,
+  color: 'text-orange-600',
+};
+
+const INDIVIDUAL_RENTAL_STEPS = [
+  {
+    key: 'details',
+    badge: 'Step 2 of 4',
+    title: 'Pickup Address',
+    subtitle: 'Tell us where customers will collect your vehicle.',
+  },
+  {
+    key: 'location',
+    badge: 'Step 3 of 4',
+    title: 'Mark on Map',
+    subtitle: 'Put the pin exactly where the vehicle will be.',
+  },
+  {
+    key: 'review',
+    badge: 'Step 4 of 4',
+    title: 'Review & Submit',
+    subtitle: 'Check your details and send them for approval.',
+  },
+];
+
+const hasPoint = (latitude, longitude) =>
+  latitude !== null && longitude !== null
+  && Number.isFinite(Number(latitude)) && Number.isFinite(Number(longitude));
+
 const RoleSpecificOnboarding = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const routePrefix = location.pathname.startsWith('/taxi/owner') ? '/taxi/owner' : '/taxi/driver';
   const session = getStoredDriverRegistrationSession();
   const role = String(session.role || '').toLowerCase();
-  const meta = ROLE_META[role];
+  const isIndividualRental = role === 'service_center' && session.rentalOwnerType === 'individual';
+  const isServiceCenter = role === 'service_center' && !isIndividualRental;
+  const meta = isIndividualRental ? INDIVIDUAL_RENTAL_META : ROLE_META[role];
   const phone = String(session.phone || '').replace(/\D/g, '').slice(-10);
   const registrationId = String(session.registrationId || '').trim();
-  const steps = ROLE_STEPS[role] || [];
+  const steps = isIndividualRental ? INDIVIDUAL_RENTAL_STEPS : ROLE_STEPS[role] || [];
 
   const [loadingOptions, setLoadingOptions] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -111,6 +145,8 @@ const RoleSpecificOnboarding = () => {
     centerName: session.roleDetails?.centerName || '',
     address: session.roleDetails?.address || '',
     serviceLocationId: session.roleDetails?.serviceLocationId || '',
+    latitude: session.roleDetails?.latitude ?? null,
+    longitude: session.roleDetails?.longitude ?? null,
     serviceCenterId: session.roleDetails?.serviceCenterId || '',
     busServiceId: session.roleDetails?.busServiceId || '',
     requestNote: session.roleDetails?.requestNote || '',
@@ -132,6 +168,10 @@ const RoleSpecificOnboarding = () => {
       if (session.roleDetails?.busServiceId) {
         return session.roleDetails?.requestNote ? 2 : 1;
       }
+      return 0;
+    }
+
+    if (isIndividualRental) {
       return 0;
     }
 
@@ -261,8 +301,13 @@ const RoleSpecificOnboarding = () => {
           : 'Search and select the bus service you want to join.'
       : currentStep?.subtitle || '';
 
+  const hasPickupDetails = Boolean(formData.address.trim() && formData.serviceLocationId);
+  const hasPickupPoint = hasPoint(formData.latitude, formData.longitude);
+
   const canSubmit =
-    role === 'service_center'
+    isIndividualRental
+      ? hasPickupDetails && hasPickupPoint
+      : role === 'service_center'
       ? Boolean(formData.centerName.trim() && formData.address.trim() && formData.serviceLocationId)
       : role === 'service_center_staff'
         ? Boolean(formData.serviceCenterId)
@@ -283,6 +328,10 @@ const RoleSpecificOnboarding = () => {
         : stepIndex === 1
           ? canSubmit
           : canSubmit
+      : isIndividualRental
+        ? stepIndex === 0
+          ? hasPickupDetails
+          : canSubmit
       : role === 'service_center'
         ? stepIndex === 0
           ? Boolean(formData.centerName.trim() && formData.address.trim())
@@ -301,7 +350,15 @@ const RoleSpecificOnboarding = () => {
 
     try {
       const roleDetails =
-        role === 'service_center'
+        isIndividualRental
+          ? {
+              rentalOwnerType: 'individual',
+              address: formData.address,
+              serviceLocationId: formData.serviceLocationId,
+              latitude: formData.latitude,
+              longitude: formData.longitude,
+            }
+          : role === 'service_center'
           ? {
               centerName: formData.centerName,
               address: formData.address,
@@ -646,7 +703,69 @@ const RoleSpecificOnboarding = () => {
             </div>
           ) : null}
 
-          {role === 'service_center' && stepIndex === 0 ? (
+          {isIndividualRental && stepIndex === 0 ? (
+            <>
+              <select
+                aria-label="Service location"
+                value={formData.serviceLocationId}
+                onChange={(event) =>
+                  setFormData((current) => ({
+                    ...current,
+                    serviceLocationId: event.target.value,
+                    latitude: null,
+                    longitude: null,
+                  }))}
+                className="w-full rounded-2xl border border-slate-200 px-4 py-4 text-sm font-bold text-slate-900 outline-none"
+              >
+                <option value="">Select your city / area</option>
+                {(options.serviceLocations || []).map((item) => (
+                  <option key={item._id || item.id} value={item._id || item.id}>
+                    {item.service_location_name || item.name}
+                  </option>
+                ))}
+              </select>
+              <textarea
+                aria-label="Vehicle pickup address"
+                value={formData.address}
+                onChange={(event) => setFormData((current) => ({ ...current, address: event.target.value }))}
+                placeholder="Vehicle pickup address"
+                rows={4}
+                className="w-full rounded-2xl border border-slate-200 px-4 py-4 text-sm font-bold text-slate-900 outline-none"
+              />
+            </>
+          ) : null}
+
+          {isIndividualRental && stepIndex === 1 ? (
+            <PickupPointPicker
+              latitude={hasPickupPoint ? Number(formData.latitude) : null}
+              longitude={hasPickupPoint ? Number(formData.longitude) : null}
+              serviceLocation={selectedServiceLocation}
+              onChange={(point) => setFormData((current) => ({ ...current, ...point }))}
+            />
+          ) : null}
+
+          {isIndividualRental && stepIndex === 2 ? (
+            <div className="space-y-4">
+              {[
+                ['Your Name', session.fullName],
+                ['City / Area', selectedServiceLocation?.service_location_name || selectedServiceLocation?.name],
+                ['Pickup Address', formData.address],
+                ['Map Pin', hasPickupPoint
+                  ? `${Number(formData.latitude).toFixed(5)}, ${Number(formData.longitude).toFixed(5)}`
+                  : ''],
+              ].map(([label, value]) => (
+                <div key={label} className="rounded-[22px] border border-slate-200 bg-slate-50 p-4">
+                  <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">{label}</p>
+                  <p className="mt-2 break-words text-sm font-bold text-slate-900">{value || 'Not added'}</p>
+                </div>
+              ))}
+              <p className="text-xs font-semibold text-slate-500">
+                After approval, log in with this number to add your vehicle and its rent.
+              </p>
+            </div>
+          ) : null}
+
+          {isServiceCenter && stepIndex === 0 ? (
             <>
               <input
                 value={formData.centerName}
@@ -664,7 +783,7 @@ const RoleSpecificOnboarding = () => {
             </>
           ) : null}
 
-          {role === 'service_center' && stepIndex === 1 ? (
+          {isServiceCenter && stepIndex === 1 ? (
             <>
               <select
                 value={formData.serviceLocationId}
@@ -688,7 +807,7 @@ const RoleSpecificOnboarding = () => {
             </>
           ) : null}
 
-          {role === 'service_center' && stepIndex === 2 ? (
+          {isServiceCenter && stepIndex === 2 ? (
             <div className="space-y-4">
               <div className="rounded-[22px] border border-slate-200 bg-slate-50 p-4">
                 <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">Center Name</p>

@@ -24,7 +24,7 @@ const isDriverApproved = (driver) => {
 
     const role = String(driver?.onboarding?.role || getStoredDriverRole() || 'driver').toLowerCase();
     if (role === 'service_center' || role === 'service_center_staff') {
-        return driver.status !== 'inactive';
+        return driver.approve !== false && !['inactive', 'pending'].includes(driver.status);
     }
 
     const approval = String(driver.approve ?? '').toLowerCase();

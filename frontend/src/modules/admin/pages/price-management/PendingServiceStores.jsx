@@ -63,7 +63,7 @@ const PendingServiceStores = () => {
             <p className="text-[10px] font-black uppercase tracking-[0.28em] text-amber-500">Rental Approval Queue</p>
             <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-900">Pending Service Stores</h1>
             <p className="mt-2 max-w-2xl text-sm font-medium text-slate-500">
-              Review self-signup service center requests before they can access the service store portal.
+              Review service center and individual vehicle owner requests before they can access the service store portal.
             </p>
           </div>
           <div className="rounded-[1.75rem] border border-amber-200 bg-white px-6 py-5 shadow-sm">
@@ -103,6 +103,9 @@ const PendingServiceStores = () => {
                   </div>
 
                   <h2 className="mt-5 text-lg font-black text-slate-900">{item.name || 'Unnamed center'}</h2>
+                  <span className={`mt-2 inline-flex rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-widest ${item.rentalOwnerType === 'individual' ? 'bg-orange-50 text-orange-600' : 'bg-slate-100 text-slate-500'}`}>
+                    {item.rentalOwnerType === 'individual' ? 'Individual owner' : 'Service store'}
+                  </span>
                   <div className="mt-4 space-y-3 text-sm text-slate-600">
                     <div className="flex items-start gap-3">
                       <Phone size={16} className="mt-0.5 text-slate-300" />

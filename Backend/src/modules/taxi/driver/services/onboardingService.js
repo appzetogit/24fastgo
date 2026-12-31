@@ -823,6 +823,8 @@ export const getDriverOnboardingSignupOptions = async () => {
     ServiceStore.find({
       active: { $ne: false },
       approve: true,
+      // An individual renting out their own vehicle has no center for staff to join.
+      'onboarding.roleDetails.rentalOwnerType': { $ne: 'individual' },
     })
       .populate('service_location_id', 'name service_location_name')
       .sort({ name: 1 })
@@ -865,7 +867,10 @@ export const saveDriverRoleDetails = async ({ registrationId, phone, roleDetails
   }
 
   if (normalizedRole === 'service_center') {
-    const centerName = String(roleDetails.centerName || roleDetails.name || '').trim();
+    const isIndividual = roleDetails.rentalOwnerType === 'individual';
+    const centerName = isIndividual
+      ? String(session.personal.fullName).trim()
+      : String(roleDetails.centerName || roleDetails.name || '').trim();
     const address = String(roleDetails.address || '').trim();
     const serviceLocationId = String(roleDetails.serviceLocationId || '').trim();
 
@@ -874,7 +879,7 @@ export const saveDriverRoleDetails = async ({ registrationId, phone, roleDetails
     }
 
     if (!address) {
-      throw new ApiError(400, 'Service center address is required');
+      throw new ApiError(400, isIndividual ? 'Pickup address is required' : 'Service center address is required');
     }
 
     if (!serviceLocationId || !/^[a-f\d]{24}$/i.test(serviceLocationId)) {
@@ -895,7 +900,19 @@ export const saveDriverRoleDetails = async ({ registrationId, phone, roleDetails
       throw new ApiError(400, 'Invalid store location coordinates');
     }
 
+    if (isIndividual) {
+      if (!hasPin) {
+        throw new ApiError(400, 'Mark the vehicle pickup point on the map');
+      }
+
+      const pinZone = await findZoneByPickup([pinLng, pinLat], { serviceLocationId });
+      if (!pinZone?._id) {
+        throw new ApiError(400, 'This pickup point is outside our service area. Choose a point inside the service area.');
+      }
+    }
+
     session.roleDetails = {
+      ...(isIndividual ? { rentalOwnerType: 'individual' } : {}),
       centerName,
       address,
       serviceLocationId,
@@ -1354,7 +1371,12 @@ export const completeDriverOnboarding = async ({ registrationId, phone, document
         throw new ApiError(409, 'Service center already exists with this phone number');
       }
 
-      const zone = await findZoneByPickup(coordinates);
+      const zone = await findZoneByPickup(
+        coordinates,
+        session.roleDetails.rentalOwnerType === 'individual'
+          ? { serviceLocationId: String(serviceLocation._id) }
+          : {},
+      );
       if (!zone?._id) {
         throw new ApiError(400, 'No service zone is configured for the selected location');
       }

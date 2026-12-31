@@ -1620,13 +1620,17 @@ Processing Time: Refunds are typically credited back to the original payment met
     }
 
     return {
-      badge: isStaffUser ? 'Service Center Staff Panel' : 'Service Center Owner Panel',
+      badge: isStaffUser
+        ? 'Service Center Staff Panel'
+        : profile?.rentalOwnerType === 'individual'
+          ? 'Vehicle Rental Panel'
+          : 'Service Center Owner Panel',
       title: profile?.vehicleMake || profile?.name || 'Service Center',
       description: isStaffUser
         ? 'Assigned work, updates, and progress all live in one mobile-friendly flow.'
         : 'Switch between overview, bookings, staff, and vehicles like a proper app screen.',
     };
-  }, [activeTab, isStaffUser, profile?.name, profile?.vehicleMake]);
+  }, [activeTab, isStaffUser, profile?.name, profile?.rentalOwnerType, profile?.vehicleMake]);
 
   const handleLogout = () => {
     clearDriverAuthState();
